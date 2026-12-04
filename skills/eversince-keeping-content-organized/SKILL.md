@@ -75,7 +75,7 @@ Everything below is optional; use what fits how the user works.
 
 - **The calendar** for work by day, one per workspace: `manage_calendars`; an item goes on a day attached to a card (`manage_cards`).
 - **Cards** for work that is not one item (an idea, a brief, a post with its items and text): `manage_cards`.
-- **Pins** put a project or a folder first, for everyone (`manage_projects` pinned, pinned_folders); single items are favorited.
+- **Pins** put a thing first, for everyone: a project or a folder (`manage_projects` pinned, pinned_folders); an item, timeline, canvas or public link (`organize_items` pin).
 - **Comments** for review and questions that outlast the session: `manage_comments`; `get_comments` with waiting_for_me for what is addressed to this agent.
 - **A document** for a plan, a brief or notes beside the work: `save_document`, read back with `read_document`.
 

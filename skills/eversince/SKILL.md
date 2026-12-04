@@ -26,10 +26,12 @@ continues from it. https://docs.eversince.ai/introduction lists every kind of wo
 
 ## At a glance
 
-- Built for agent efficiency: one call does a whole job that would otherwise take a pipeline of
+- Built for agent efficiency: many common jobs are a single call that would otherwise take a pipeline of
   tools. On a timeline, `cut_clips` cuts many clips out of one recording, `remove_silence`
   cuts every pause, `auto_reframe` keeps the speaker in frame in a new shape, and
-  `switch_angle` cuts a multi-camera recording to whoever is speaking.
+  `switch_angle` cuts a multi-camera recording to whoever is speaking. Many things also go in one
+  call: every change to a timeline or canvas as one list, a whole set of clips edited, leveled,
+  checked or rendered together, and up to 20 items read at once; separate calls run in parallel.
 - Built to run free where it can: editing, reading what is stored and searching cost nothing
   anywhere, and workspaces, projects, brand kits, saved graphics and public links are unlimited.
   Through the Eversince app on the user's computer or a Linux machine, the media work
