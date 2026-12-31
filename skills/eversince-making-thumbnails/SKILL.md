@@ -39,9 +39,9 @@ image that sells a product with copy and layout, use `skill-image-ads`. A brief,
 
 A new ground, when wanted: `remove_background` {ref: the frame, idempotency_key} (credits), the cutout placed in
 step 3 over a shape in one flat color in place of the two pictures. A built scene, when wanted:
-`generate_image` {type: "image-to-image", source_refs: [the frame], prompt: the concept as a
-mechanism, the person kept exactly as shown, idempotency_key}, placed in step 3 in place of the
-frame.
+an image model's edit of the frame (the frame given by its `url`, the concept as a mechanism, the
+person kept exactly as shown), delivered to Eversince (`manage_destination_links`) and placed in
+step 3 in place of the frame.
 
 ## What the job starts from
 
@@ -132,7 +132,7 @@ at any size. Keep them off the subject's face. Type craft is in `skill-graphic-d
   frame with no generation. For a video, `inspect_media` overview reads it as a contact sheet,
   window shows the candidate seconds close enough to judge the expression, and `extract_media`
   frame pulls the chosen moment out as an item. Cropping on the canvas is free; extending the frame
-  with `reframe_image` costs credits.
+  past its edges is an image model's work.
 - **The canvas.** `manage_canvases` create at the destination (youtube-thumbnail is 1280 by 720,
   podcast-cover 3000 square, instagram-post 1080 by 1350; `get_canvas` with `destinations` lists
   them). Place the picture by ref with `edit_canvas` in a box covering the slide, its `crop` set
@@ -146,9 +146,9 @@ at any size. Keep them off the subject's face. Type craft is in `skill-graphic-d
   low enough to lose the outline, or use a flat color or gradient. Judge the edge at `scale` 0.5
   or larger. The subject on a new ground, in credits, offered to the user: `remove_background` on
   the photo, the cutout over a flat color, a gradient or a second picture.
-- **A built scene**, when the user wants one, in credits: generate at the delivery ratio from the
+- **A built scene**, when the user wants one: generate at the delivery ratio from the
   start, with a real face as a reference on every generation that includes it. Run three
-  explorations on a fast model and the winner on a model that holds faces (`list_models`). What
+  explorations on a fast model and the winner on a model that holds faces. What
   image models get wrong is in `skill-product-photography`.
 - **Two or three versions** to choose from, unless the user asked for one: each a slide on the same
   canvas (`edit_canvas` addSlide {copyOf}), each a different concept. YouTube may crop a 16:9

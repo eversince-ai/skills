@@ -21,17 +21,17 @@ a beat needs proof the material lacks, cut or reshape the beat.
 
 ## The plan
 
-1. The voice per beat: the user's recording, or generate_audio {kind: "voiceover", text: <beat 1>, voice_id, stability} when a generated voice was chosen
+1. The voice per beat: the user's recording, or one take per beat from a voice model, brought in through a destination link (manage_destination_links), when a generated voice was chosen
 2. manage_timelines {create: {name, aspect_ratio, clips: [{ref: each voiceover} in order]}}
 3. get_transcript {timeline_id: from step 2, granularity: "words"}
 4. edit_timeline {timeline_id: from step 2, operations: [addTrack {track: {kind: "visual", index: 1, id: "pictures"}}, addClip {trackId: "pictures", ref: each screen or footage, from: its beat's first word's from_frame from step 3, durationInFrames: up to the next beat's first word (the last one to the end of the voice)}]}: a picture with no length comes in at its default and leaves black or lands on a new track
 5. compose_motion {timeline_id: from step 2, source_code, placement: {from_seconds: the beat's frame over fps, duration_seconds}} … one per graphic beat
-6. A bed where the film calls for music: duck_music {timeline_id: from step 2, ref: the track}, the track in the manual's order (the user's own, then generate_audio music where credits and their way of working allow, a search_stock id only where the user picked it; none of these, no music)
+6. A bed where the film calls for music: duck_music {timeline_id: from step 2, ref: the track}, the track (the user's own, then one generated on a music model and brought in where their way of working allows, a search_stock id only where the user picked it; none of these, no music)
 7. For a feed, or where the user asked: captions {action: "generate", timeline_id: from step 2, template: "Subtitles" for a player, "Social" for a feed}
 8. level_audio {timeline_id: from step 2}: the voice to delivery level
 9. check_timeline {timeline_id: from step 2}: the one check
 10. inspect_timeline {timeline_id: from step 2, sheet: true}: only in the four cases below
-11. publish_preview {timeline_id: from step 2}: returns the preview the film already has, its app_url the link to hand over
+11. publish_preview {timeline_id: from step 2}: publishes its preview, its app_url the link to hand over
 
 ## What the job needs
 
@@ -95,7 +95,9 @@ relief, ease, trust or excitement; the ask comes once that feeling has arrived).
 - **The value is clear by beat two.** Two tests on the beat list: remove every proof beat and the
   case still stands; remove the value beats instead, and if the video still seems fine, it was a
   feature list.
-- **The ask** is one concrete action with the offer said plainly, and only a true offer.
+- **The ask** is one concrete action with the offer said plainly, and only a true offer. It closes
+  on an end card (the product's name and where to go) held about two to four seconds, landing on a
+  downbeat where there is music.
 
 ## The script
 
@@ -106,7 +108,7 @@ beat with no voice, the interface speaking for itself, is allowed and often the 
 
 - Break lines into cues ("drafts, approvals, publishing, all in one place" gives the picture three
   reveals), and show each thing as the voice names it.
-- Spell words the way they should sound, since `generate_audio` reads the text exactly: "about four
+- Spell words the way they should sound, since a voice model reads the text exactly: "about four
   and a half million", "C S V", "example dot com", a name not a handle, "yam-el" for an abbreviation
   said as a word, "post-gres" for a name that blends letters into one sound. Speak no version number,
   hash or file extension. A comma or a dash makes a pause. Put a precise figure on screen and keep it
@@ -157,23 +159,25 @@ the code follows as proof. Don't open on code.
 ## Building it
 
 Lay the voice down first; it sets the clock. Use the user's own recording, or a generated one when
-they want it (`generate_audio` voiceover, in credits, priced before it is made): one item per beat,
-the same `voice_id` and `stability` throughout, finishing inside the call. Each beat lasts as long
+they want it, from a voice model and brought in: one item per beat, the same voice and stability
+throughout. Each beat lasts as long
 as its voice; if a line runs past a capped shot, keep the delivery and extend the picture. Set the
 delivery with tags before the line (`skill-voiceovers-and-music`), not to fit a line.
 
 Then build the picture beat by beat. The shot's shape follows its role, and `skill-motion-graphics`
 holds the rules for it; type, color and composition are `skill-graphic-design`. Place real screens
 and footage as they are: an image or video clip under a graphic when they are the ground, inside the
-graphic when it has to move with them. The music bed and the duck under the voice are
-`skill-sound-design`; captions for a feed that plays muted are `skill-animated-captions`.
+graphic when it has to move with them. A screen recording in a beat is cut tight (logins, cursor
+hunting and tab switching out, each payoff held half a second to a second), with its zooms and waits
+as in `skill-screen-recording-editing`. The music bed and the duck under the voice are
+`skill-sound-design`; captions for a feed that plays muted are `skill-animated-captions`, placed clear of terminals,
+status bars and the controls a screen is using.
 
 On the timeline: `manage_timelines` create with the destination's `aspect_ratio` and the voice
 clips as `clips` in beat order, in one call, back to back on their own lane; then place each beat's
-picture against them. A voiceover made with `generate_audio` carries its words and length on its
-item (the job id is its ref; `get_items` gives the duration), so `get_transcript` reads every
-word's frames once the clips are placed, with no transcription pass. For an uploaded voice, get its
-words with `transcribe_media` `timeline_id`. Land every cut and reveal on the frame of its word.
+picture against them. Get the voice's words with `transcribe_media` `timeline_id`; then
+`get_transcript` reads every word's frames. Land every cut and reveal on the frame of its word, or let the voice lead a reveal by a fraction of a
+second so the viewer hears what is coming as it appears.
 Captions cut from a respelled voice show the respelling; `captions` rewrite restores the written
 form and keeps the timing.
 
@@ -206,6 +210,6 @@ and claim nothing it does not establish.
 
 - The video in its destination's shape, with each platform the user names as its own cut.
 - The voice at delivery level; captions on a feed cut where the user wants them; any music bed ducked under the voice.
-- The last frame holds the ask: the product's name and where to go.
+- The last two to four seconds hold the ask: the product's name and where to go, on a downbeat where there is music.
 - It is in the app from its first media, where it plays; the result's app_url is the link the user opens. `render_timeline` makes a file for use elsewhere.
 - Also possible: a short teaser for the days before the launch (`skill-teasers-and-trailers`), cuts for each platform, stills and banners from the same screens, the launch copy, a GIF for the release notes, a music bed, captions on a player cut, a generated voice or music.

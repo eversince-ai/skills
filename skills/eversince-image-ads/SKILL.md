@@ -66,7 +66,7 @@ Choose the angle first and the format to carry it. Accounts usually run still ad
 
 ## Remaking an ad that works
 
-To build on ads already running in the category, pull them from the ad libraries: `pull_posts` {source: "meta_ads" (or tiktok_ads, linkedin_ads), query or account: the competitor or the category, media: true} (credits per page), and `keep_posts` the ones worth using. Ads that have run for a long time are usually the ones that work. Read one with `inspect_media` and `grid` to write its layout down as percentages: where the headline sits and how big, the product's place and size, the colors (`inspect_color` `points`), the type style. Then rebuild it on a canvas with the user's product, words and brand. How close to go is the user's call. The full method of writing a reference down and comparing the build is `skill-remake-from-a-reference`.
+To build on ads already running in the category, pull them from the ad libraries: `research_posts` {source: "meta_ads" (or tiktok_ads, linkedin_ads), query or account: the competitor or the category, media: true} (credits per page), and `keep_posts` the ones worth using. Ads that have run for a long time are usually the ones that work. Read one with `inspect_media` and `grid` to write its layout down as percentages: where the headline sits and how big, the product's place and size, the colors (`inspect_color` `points`), the type style. Then rebuild it on a canvas with the user's product, words and brand. How close to go is the user's call. The full method of writing a reference down and comparing the build is `skill-remake-from-a-reference`.
 
 ## Format
 
@@ -115,21 +115,21 @@ To reuse an ad the workspace saved as a template, copy it with `manage_canvases`
 
 ## Generated whole
 
-Use this for a photographic or graphic base no real picture supplies, or a look no layout reproduces. Generation costs credits; price it first (`estimate_cost`). Read the chosen model's guidance in `list_models` before writing the prompt: it says how the model takes copy, references and ratios. What holds across models that render text at all:
+Use this for a photographic or graphic base no real picture supplies, or a look no layout reproduces. Images, video and sound are generated externally (Fal and Replicate recommended). A link from `manage_destination_links` delivers to the library, a project or folder, a manual collection or a timeline's media. Read the model's own guide before writing the prompt: it says how the model takes copy, references and ratios. What holds across models that render text at all:
 
 - Put the exact copy in double quotes and describe the typography separately; paraphrased copy comes back paraphrased or misspelled. A model whose guidance does not say it renders text gets no text-heavy ad.
-- Pass the subject as a reference (source_refs or reference_refs, as the model takes them) and don't describe it: describing its shape, size or packaging text makes the model redraw and distort it. With several references, give each its role. Where no usable image exists, make the shot first (`skill-product-photography`); fix a weak source rather than designing around it.
+- Pass the subject as a reference image and don't describe it: describing its shape, size or packaging text makes the model redraw and distort it. With several references, give each its role. Where no usable image exists, make the shot first (`skill-product-photography`); fix a weak source rather than designing around it.
 - Brand fonts go in as a picture: image models copy letterforms they are shown and load no font files. Pass a rendered specimen of the fonts as a reference marked as type only, and name the font in the prompt too. It moves the type toward the brand without reproducing it, so use a canvas when the type has to be exact.
 - Pass the aspect ratio explicitly; otherwise some models take the shape of the first reference.
-- Describe the finished image, never a correction: a fresh generation starts from nothing. An edit is different: the source is in front of the model (image-to-image, edit_points for a spot), so name the change and what must not move.
+- Describe the finished image, never a correction: a fresh generation starts from nothing. An edit is different: the source is in front of the model (image-to-image, or a marked spot where the model takes one), so name the change and what must not move.
 - Give positions as percentages, colors as hex and the case of every line: ambiguity is where the generic version comes from.
 - Settle composition on a fast model; generate the final on one that holds detail and type.
 
-For another ratio of a generated ad, use `reframe_image`, in credits (16:9, 9:16, 1:1, 4:3, 3:4, 21:9; 4:5 is a canvas resize). It extends the scene rather than cropping it.
+For another ratio of a generated ad, have the model extend the scene rather than crop it, with the first ad as its reference; 4:5 is a canvas resize.
 
 ## Sharing for review
 
-Review each ad in the app (`publish_preview`), with comments on it. For people outside the workspace, `manage_public_links` create with the rendered items in order makes a review page anyone can open without an account, live at once. Comments on the page arrive as threads on the link (`get_comments` with `link_id`); reply in the thread to answer them. To bring in a catalog of products for a set of ads, use `import_store_products` (`skill-product-photography`).
+Review each ad in the app (`publish_preview`), with comments on it. For external review, `manage_public_links` puts the selected renders on a page, opened without an account. On a paid plan, `allow_comments` with `update` turns on visitor feedback. `get_comments` with `link_id` reads the threads, and a reply in a thread shows on the page. To bring in a catalog of products for a set of ads, use `import_store_products` (`skill-product-photography`).
 
 ## The check
 

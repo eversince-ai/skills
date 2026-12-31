@@ -21,7 +21,7 @@ the video's own, and the user's brief or reference outranks every default here.
 4. level_audio {timeline_id, platform}
 5. check_timeline {timeline_id, platform}: until ok is true, a finding is fixed and the call repeated, and each warning is read; then look for what it does not see (The reads)
 6. inspect_timeline {timeline_id, sheet: true}: only in the four cases below
-7. publish_preview {timeline_id}: returns the preview the video already has, its app_url the link to hand over; render_timeline {timeline_id, idempotency_key} for a file used elsewhere, offered with its estimate first when the video is long
+7. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over; render_timeline {timeline_id, idempotency_key} for a file used elsewhere, offered with its estimate first when the video is long
 
 ## The reads
 

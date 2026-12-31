@@ -11,16 +11,25 @@ Product photography generated from a real image of the product. The product must
 product: if the label, proportions or materials drift, the shot is worthless however good the light.
 Where real photos already contain the shot, finish them (a clean edge, a corrected ground, a grade
 into the set) and generate only what was never photographed. Correcting an existing photograph is
-`skill-photo-editing`; a still with a headline and a layout is `skill-image-ads`. A brief,
+`skill-color-and-light`; a still with a headline and a layout is `skill-image-ads`. A brief,
 reference or brand from the user outranks every default here.
+
+## Where generation runs
+
+Generate images, video and sound outside Eversince with any model. Fal and Replicate are recommended. Each uses one API key. For a library input, use the item's `url` from `get_items` if the provider can reach it.
+
+Use `manage_destination_links` with `action: "link"` for one destination. Choose a project or a folder in it, an existing manual collection or a timeline's media. Omit the destination for the library. Reuse the callback address (Fal `fal_webhook`, Replicate `webhook`). Results arrive even after the session ends. Use `action: "get"` with `link` and `request_ids` to check them in order. Other files can come in through `import_media`.
+
+Use `update_items` to keep the model, prompt, settings and sources. A collection following Generations includes items with a prompt automatically. To reuse a shot, add its ref to a collection like B-roll.
 
 ## The plan: a packshot and a few settings from the product's photos
 
 1. Find the best real photos: `search_library` or `get_items`, then `inspect_media` {refs} to pick the cleanest, label readable
-2. The packshot: `remove_background` {ref} (credits) for a clean cutout, then `manage_canvases` {create: {destination}} with the cutout on a plain ground and a soft shadow (`effects` shadow); or `generate_image` {type: "image-to-image", source_refs: [the photo], prompt: the ground and light, "the product stays exactly as shown"}
-3. Each setting: `generate_image` {type: "image-to-image", source_refs: [the photo], reference_refs: [a photo of the scene or the look, where there is one], prompt: one fixed light-and-grade block plus this shot's angle and place}; `get_jobs` returns the image
-4. Check each against the real photo: `extract_media` crop on the label in both, compared side by side
-5. `publish_preview` for a canvas; generated images land in the library and in the app
+2. Before using an external model, call `manage_destination_links` with `{"action":"link"}` for the library or specify one destination suited to every draft. Reuse `link.address` as the callback (Replicate `webhook`, Fal `fal_webhook`).
+3. For a packshot, use `remove_background` {ref} (credits), then `manage_canvases` {create: {destination}} with the cutout on a plain background and a soft shadow (`effects`). Or edit the photo with an image model using its `url` from `get_items`. Describe the background and lighting and specify "the product stays exactly as shown".
+4. Start each setting from the photo. Keep the model, lighting and grade fixed. Add a scene or style reference if available. Vary the angle and location. Check deliveries in order with `manage_destination_links` using `action: "get"`, `link` set to `link.id` and `request_ids`.
+5. Compare label crops side by side with the original (`extract_media`). Add chosen images to any final selection by ref after review.
+6. `update_items` {updates: [{ref, made_from: [the photo], made_with, prompt}]} keeps how each was made on it; `publish_preview` for a canvas
 
 ## What the job starts from
 
@@ -54,7 +63,7 @@ packshot and a cutout; add a lifestyle shot where the destination shows one.
 
 ## What generated images get wrong
 
-These are corrections, not preferences. `list_models` carries each model's own guidance and what it supports.
+These are corrections, not preferences. Each model's own guide says what it supports.
 
 | The default | Why it fails | Instead |
 |---|---|---|
@@ -67,20 +76,20 @@ These are corrections, not preferences. `list_models` carries each model's own g
 | Packaging loosely described | Empty pack space fills with invented badges, seals and award text | State what the pack carries, and check the result for anything that was never on it |
 | Describing a real face | The likeness drifts per generation | The real photo as a reference on every generation that includes the person |
 | A busy scene with everything named | Detail reads as noise at a tenth of the size | One subject, one background idea, empty space left empty |
-| Regenerating to change the crop | A new generation re-decides everything | A tighter crop is `extract_media` crop, free; a wider frame is `reframe_image`, whose output is a new generation |
+| Regenerating to change the crop | A new generation re-decides everything | A tighter crop is `extract_media` crop, free; a wider frame is the model extending this image, which is a new generation to check |
 | Text described rather than quoted | Comes back paraphrased or misspelled | Exact words in double quotes with the typography described separately, or the words as a text layer on a canvas |
 
 ## Making it
 
-- Pass the product image as the source on every generation (`generate_image`, `source_refs` for
-  the image the model works from, `reference_refs` for a scene or look). Fix a weak source (low
-  resolution, busy background) first, on credits: `remove_background` for a clean cutout,
-  `upscale_media` before detail work. An upscale re-renders fine detail, so read the label text again after.
-- To change only some spots, use `edit_points` on `generate_image` (on models that support it);
-  read the points off `inspect_media` with `grid`.
-- Explore composition on a fast model, then commit on one that holds fine detail and label text
-  (`list_models`). Fix a set's light-and-grade block once and generate every shot from it.
-- Ratios: a tighter crop is `extract_media` crop; a wider frame is `reframe_image`, which needs the
+- Pass the product image as the source on every generation (the image the model works from, with a
+  scene or look as a second reference). Fix a weak source (low resolution, busy background) first:
+  `remove_background` for a clean cutout (credits), an upscaling model before detail work. An
+  upscale re-renders fine detail, so read the label text again after.
+- To change only some spots, use a model that edits inside a mask or at marked points;
+  `inspect_media` with `grid` gives a point's x and y.
+- Explore composition on a fast model, then commit on one that holds fine detail and label text.
+  Fix a set's light-and-grade block once and generate every shot from it.
+- Ratios: a tighter crop is `extract_media` crop; a wider frame is the model extending the image, which needs the
   same fidelity check as any generation. For a ratio neither reaches, generate at that ratio from the start.
 - A listing image with a callout, a banner or a carousel card goes on a canvas, with type from
   `skill-graphic-design` (`manage_canvases` at the destination's size: amazon-main, shopify-product,
@@ -101,7 +110,7 @@ The media a product's store pages need, as one consistent set: a new product, a 
 
 Read the store's rules (each image's size, shape, background and file type, a video's length and format, what a main image may not carry) before making anything. `get_canvas` destinations has them where it lists the store (amazon-main 2000 square, shopify-product 2048 square, etsy-listing 2000 by 2500, and the rest); otherwise use what the user states or the store's current page. With no store named and nobody answering, make the set square at 2048 (shopify-product), a default named in the handover. A white ground is a rule only where a store has one, not a default. Amazon's main image, as sellers apply it: pure white (255, 255, 255), the product filling about 85% of the frame, no text, badges or watermark. A store that requires the real product in its main image (Amazon does) gets a photograph of it there, cut out and placed; a generated scene goes in the gallery.
 
-Use what the user wants from: their own photographs, brought in from wherever they are (`import_media`, `import_store_products`); finishing with light, color and one grade (`skill-photo-editing`); layout, text and badges on a canvas where the store allows them (`skill-graphic-design`); the shots above from the real product; a video from footage or the shots (`skill-product-videos`), a demo (`skill-screen-recording-editing`), a GIF (`render_timeline` format gif). Before handover, check each store's rules on the result (size and shape, a main image's ground in its corners with `inspect_color`, nothing the store refuses). An image that breaks a rule is named in the handover.
+Use what the user wants from: their own photographs, brought in from wherever they are (`import_media`, `import_store_products`); finishing with light, color and one grade (`skill-color-and-light`); layout, text and badges on a canvas where the store allows them (`skill-graphic-design`); the shots above from the real product; a video from footage or the shots (`skill-product-videos`), a demo (`skill-screen-recording-editing`), a GIF (`render_timeline` format gif). Before handover, check each store's rules on the result (size and shape, a main image's ground in its corners with `inspect_color`, nothing the store refuses). An image that breaks a rule is named in the handover.
 
 ## The check
 

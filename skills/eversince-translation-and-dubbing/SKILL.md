@@ -1,6 +1,6 @@
 ---
 name: eversince-translation-and-dubbing
-description: "A finished video in another language: a dub in the same voices, or subtitles, fitted to the cut and checked. Lines alone are captions."
+description: "A finished video in another language: a dub or subtitles, fitted to the cut and checked. Lines alone are captions."
 metadata:
   publisher: eversince
 ---
@@ -31,7 +31,7 @@ and names the tile. A brief, a reference or a brand from the user outranks every
 - **Instagram, TikTok and others** take a separate post per language: the version's own video.
 - **Subtitles** are burned in on a feed cut, or delivered as a file (`captions` export, srt or vtt) where the platform takes one.
 - Translate the title, description and thumbnail text too. An untranslated title hides a translated video.
-- If the dub uses a cloned voice, the user may need to label it as AI-generated (the EU requires this from August 2026, and Meta labels its own AI dubs).
+- If the dub speaks in an AI voice, the user may need to label it as AI-generated (the EU requires this from August 2026, and Meta labels its own AI dubs).
 
 ## What carries language
 
@@ -43,14 +43,15 @@ Start by reading the video for everything that carries words. Each kind changes 
   line past its limits is refused, so write each one to the limits the read returned. `captions`
   translate does the same with a model, for a small token charge in credits. For a platform's
   subtitle file, run `captions` export on the copy.
-- **Speech.** `change_language` dubs, in credits: every speech clip with words and a voice is
-  translated and re-recorded in the same voice. A person on camera keeps their picture, lips
-  unchanged, with the translated take under it, so a talking face reads as dubbed. A voiceover, a
-  podcast or narration over pictures has no lips to miss. A sound-only recording (a voiceover, an
-  episode) goes on a timeline first and is dubbed there.
-- **Text on a timeline.** Text clips, a graphic's text controls and chapter markers: the dub
-  translates them. Without a dub, use `edit_timeline` updateClip content per text clip, written by
-  you, free.
+- **Speech.** A voiceover, a person on camera, a podcast or a narration is dubbed with a dubbing or
+  voice model at any provider, in the speaker's own voice where they agreed to it; the dubbed track
+  comes in with `import_media` or a destination link
+  (`manage_destination_links`) and goes under the picture with the original sound off. A person
+  on camera keeps their picture, lips unchanged, so a talking face reads as dubbed; narration over
+  pictures has no lips to miss.
+- **Text on a timeline.** Text clips, a graphic's text controls and chapter and note markers:
+  `change_language` translates them all onto a new version, in credits. Or use `edit_timeline`
+  updateClip content per text clip, written by you, free.
 - **A still or a slide.** A single picture gets a slide per language on the same canvas
   (`edit_canvas` addSlide {copyOf}, then setSlide {slideId, patch: {name: the language}}). A set of
   slides gets a canvas copy per language (`manage_canvases` create with from_canvas, named
@@ -58,46 +59,32 @@ Start by reading the video for everything that carries words. Each kind changes 
   words, free. Fit a longer language with size or line breaks on the layer, and check it on
   `inspect_canvas`.
 - **Words inside a picture.** Packaging, a sign, an interface, words baked into a generated frame:
-  remake and replace them (`generate_image` image-to-image on the picture, credits, when the user
-  wants it), or leave them in the original language.
+  remake and replace them (an image model's edit of the picture, when the user wants it), or
+  leave them in the original language.
 
 Change what the user asked for: subtitles alone, a dub, a slide set, or all of it. Subtitles are a
-copy with its caption lines rewritten; the dub is `change_language`, one job. `estimate_cost` prices
-either. If the user said nothing, a video with speech gets translated captions, and you offer the
-dub with its price.
+copy with its caption lines rewritten; text on the timeline is `change_language`, one job;
+`estimate_cost` prices it. If the user said nothing, a video with speech gets translated captions,
+and you offer the dub.
 
 ## The spoken version
 
-`change_language` runs on the timeline the work is on, whether the user's existing edit or one made
-from an item (`manage_timelines` create with `clips`), and saves a new timeline named
-"<name> · <Language>". It is one price for the whole dub and one job, charged when it starts and
-paid back only if it fails before any voice work; `get_jobs` carries the new timeline id when it is
-ready, and the result counts what was translated and names what was left.
+Make the version first (`manage_timelines` create with `parent`), or let `change_language` make it
+with the text translated: it saves a new timeline named "<name> · <Language>", one price charged
+when it starts and paid back if it fails; `get_jobs` carries the new timeline id when it is ready.
 
-A take that runs longer opens the timeline at that clip's end: later clips move and the picture
-under it is held. `revoiced` gives each clip's seconds and loudness before and after, a warning
-names any clip left running over, and timings inside one take do not move.
-
-Get the words first: `transcribe_media` with `timeline_id`. A speaker with words but no voice (an
-uploaded recording) gets a voice built from their own recording only when the user has confirmed the
-speaker's agreement to the statement the `consent` field carries. Do not pass it on the user's
-behalf without that. Without it, those speakers stay as they are and are named in `plan.needsVoiceIds`.
-
-## What the dub does not do
+Then the speech: each line or the whole track dubbed at a provider, brought in, and placed with
+`replaceSource` on the speech clip, which keeps the slot and shortens a clip longer than the new
+take; the original sound under a person on camera is set to volume 0.
 
 - **Music ducking.** Ducks are volume keyframes timed to the old speech. Run `duck_music` again on
-  the new timeline.
-- **Words inside the picture**, and a graphic with no text control, as above.
-- **A voice chosen per market.** The dub keeps the master's voices. `list_models` type voice lists
-  other voices, with American, British and Australian English accents. Every voice speaks every
-  language, but none is native to most markets, so pick the voice for its character and let
-  `language` set the tongue. Then
-  `generate_audio` voiceover per line, and `replaceSource` on the speech clip, which keeps the slot
-  and shortens a clip longer than the new take.
-- **Terms.** There is no glossary field. Decide the brand, product and feature names, and anything
-  legal, before the dub (how the brand is pronounced, whether figures convert, how dates and currency
-  are written for the market), and check them after. `captions` rewrite with no lines returns every
-  line with its id; with lines and `language` (the captions' own) it writes corrections in place, free, slots kept.
+  the new version.
+- **A voice chosen per market.** A voice native to the market reads better than the master's voice
+  speaking a second language; the user picks.
+- **Terms.** Decide the brand, product and feature names, and anything legal, before the dub (how
+  the brand is pronounced, whether figures convert, how dates and currency are written for the
+  market), and check them after. `captions` rewrite with no lines returns every line with its id;
+  with lines and `language` (the captions' own) it writes corrections in place, free, slots kept.
 
 ## Writing the script by hand
 
@@ -117,15 +104,14 @@ The translated read will not match the original's length. Fixes, in order, each 
 last:
 
 1. Rewrite the line tighter.
-2. Put a pace tag before the line on `generate_audio` voiceover (the voice model has no speed
-   setting).
+2. Ask the voice model for a faster read (a pace tag, or its speed setting where it has one).
 3. Use the air around the line, where the cut has a pause before or after it.
 4. Change the picture, extending a held frame or retiming a beat. This comes last because it makes
    the version a different edit.
 
 Nothing runs past the picture it belongs to. A line still speaking over the next beat is the fault
-viewers notice without being able to name it. `seed` keeps a remade take close to the first, so you
-can remake one line later with little drift.
+viewers notice without being able to name it. A model's seed keeps a remade take close to the
+first, so one line can be remade later with little drift.
 
 ## Subtitles in a longer language
 
@@ -172,10 +158,11 @@ A last pass over the whole video is in `skill-finish`.
 
 ## The plan: a spoken version
 
-1. transcribe_media {timeline_id: the timeline the work is on}
-2. change_language {timeline_id, target_language, idempotency_key: a new UUID, consent: true only where the user confirmed it}; the response's `plan.needsVoiceIds` names the speakers left as they are
-3. get_jobs {ids: [from step 2]} → the new timeline id
-4. duck_music {timeline_id: from step 3} where music plays
-5. captions {action: "rewrite", timeline_id: from step 3} → every line, terms corrected with the same call with lines and language
-6. level_audio {timeline_id: from step 3}, then check_timeline {timeline_id: from step 3}: the one check
-7. publish_preview {timeline_id: from step 3}: its tile on the master's preview
+1. change_language {timeline_id: the timeline the work is on, target_language, idempotency_key: a new UUID}; the response's `plan` counts what it translates (with no text on the timeline, manage_timelines {create: {parent}} makes the version instead)
+2. get_jobs {ids: [from step 1]} → the new timeline id
+3. manage_destination_links {action: "link", timeline_id: from step 2} → the address; each dubbed line or track made at a provider with it as the callback; get with the request ids → the items
+4. edit_timeline {timeline_id: from step 2, operations: [replaceSource on each speech clip with its dubbed take]}
+5. duck_music {timeline_id: from step 2} where music plays
+6. captions {action: "translate", timeline_id: from step 2, target_language}, or rewrite with your own lines
+7. level_audio {timeline_id: from step 2}, then check_timeline {timeline_id: from step 2}: the one check
+8. publish_preview {timeline_id: from step 2}: its tile on the master's preview

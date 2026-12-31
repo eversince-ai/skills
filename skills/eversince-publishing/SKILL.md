@@ -16,15 +16,17 @@ or the user's own habits outrank every default here.
 ## The plan
 
 1. Settle where, when and what shape: only the platforms and accounts the user posts on, the day and time, and each platform's aspect ratio
-2. The item for each platform: `render_timeline` {timeline_id, idempotency_key} per video version, `render_canvas` {canvas_id, format} for a still or a carousel (images in order, or format "pdf" for a LinkedIn document post), which returns its items in the result; `get_jobs` returns each rendered video, and a cloud PDF over twelve pages, with its url
+2. Reuse the chosen file wherever it fits. Render missing versions with `render_timeline` {timeline_id, idempotency_key} for video or `render_canvas` {canvas_id, format} for a still or carousel (ordered images or `pdf` for a LinkedIn document). Use `get_jobs` for video URLs and cloud PDF exports over twelve pages. Other canvas exports return their items directly.
 3. The post text for each platform, written in the user's voice (below)
-4. Where the user plans on the Eversince calendar: place each post on its day (below)
-5. `manage_social_posts` check with what create will take answers each platform's rules with nothing made or sent. Show the user each platform's item and text, and get their yes before anything is sent or scheduled
+4. If the user plans on the Eversince calendar, reuse the post's card or add one for its day.
+5. `manage_social_posts` check with what create will take answers each platform's rules with nothing made or sent. Where the user asked to see posts first, or the content, accounts or time are still open, show them each platform's item and text; otherwise go on
 6. Send it: `manage_social_posts` create {caption, media, targets, scheduled_for, card_id} to the connected accounts, a platform's own text as that account's caption; anything else by the route the user has. Where the workspace keeps agents' posts for approval (`manage_social_accounts` list, agents), or with hold: true, the post comes back held and goes out once a person approves it in the app
 
 Where a platform needs a version that does not exist yet (another shape, a shorter cut), make it first with `skill-content-repurposing`.
 
 ## The item
+
+Use the exact version the user chose, even when a newer draft exists. When needed, use `get_items` to check versions and their statuses. Ready describes where the work stands; what may be published comes from the user's request and standing instructions. A post the user reviewed goes out as reviewed: the same files, in the same order, with the same caption for each account. If one of these has to change, show them the revised post.
 
 - **Video**: the user picks the aspect ratio per platform, confirmed before rendering. Shown full size: 9:16 (1080 by 1920) on Reels, TikTok and Shorts, 4:5 or 3:4 in the Instagram feed, 16:9 on YouTube. Render each from its own version, so nothing carries another app's watermark.
 - **Stills and carousels**: one image per slide, in order; Instagram takes up to 20 slides. A LinkedIn carousel is one PDF, sent as the post's only item.
@@ -67,13 +69,13 @@ The best time is the user's own: when their audience is active, which their past
 
 ## The calendar
 
-Only where the user keeps their plan in Eversince. Each post on it is a card (`manage_cards` create {place: "2026-09-14", title, attachments: the rendered items in order, fields: {"Calendar time": "17:00"}}), each item with its own text where a platform needs one; `manage_calendars` {action: "get"} names the time and channel fields. Days and times are in the user's time zone. A card goes out when it is sent with its card_id; nothing on the calendar posts by itself.
+On the Eversince calendar, use `manage_cards` to `read` the post's card. For changes, `update` with its revision as `if_revision`. For a new post, use `create` with `place` (YYYY-MM-DD), `title` and `fields`. When setting `attachments`, include the complete ordered list and any per-item text. Use `manage_calendars` with `get` for the time and channel field names. Use the user's time zone. A card never publishes itself. Pass `card_id` when posting.
 
 ## Sending
 
-The user approves each platform's item and text first. With several accounts on one platform, the user names the one. A connected account takes the post in one call, with what its platform asks for: TikTok who can see it (`manage_social_posts` choices lists the account's own options), a YouTube title, a Pinterest board. check, create and update return `unset`: what was left to each platform (no thumbnail, public, the first frame as cover), to settle before it goes. A scheduled post can be changed or canceled until shortly before it goes out, a held one until it is approved. Where the workspace keeps agents' posts for approval, changing a scheduled post, retry and edit are left to a person in the app; a held post can still be changed with update, and canceled.
+Follow the user's request and standing instructions within the permissions available. When they cover the content, destinations and timing, publish or schedule as requested. Respect any required approval or requested review. Ask only for a decision that remains open, such as which of several accounts on one platform. A connected account takes the post in one call, with what its platform asks for: TikTok who can see it (`manage_social_posts` choices lists the account's own options), a YouTube title, a Pinterest board. check, create and update return `unset`: what was left to each platform (no thumbnail, public, the first frame as cover), to settle before it goes. A scheduled post can be changed or canceled until shortly before it goes out, a held one until it is approved. Where the workspace keeps agents' posts for approval, changing a scheduled post, retry and edit are left to a person in the app; a held post can still be changed with update, and canceled.
 
-After it goes, `manage_social_posts` get shows each account's result and address: An account that failed says why; retry sends it again to the accounts it missed, and never twice to one that has it. list with status failed finds every post that did not go out, held the ones still waiting. A call that timed out may still have landed, so the post is read before anything is sent again. A published post's text can be changed on Facebook, LinkedIn, Pinterest and YouTube, and the post removed from most platforms but Instagram and TikTok; removing a YouTube video deletes it for good. A published YouTube video's title, tags, playlist and thumbnail can be changed in place; YouTube's own thumbnail test runs only in YouTube Studio, so a thumbnail is tried against another by swapping it and reading the video's results after a few days.
+After it goes, `manage_social_posts` get shows each account's result and address: An account that failed says why; retry sends it again to the accounts it missed, and never twice to one that has it. list with status failed finds every post that did not go out, held the ones still waiting. A call that timed out may still have landed, so the post is read before anything is sent again. A published post's text can be changed on Facebook, LinkedIn and YouTube, and the post removed from most platforms but Instagram and TikTok; removing a YouTube video deletes it for good. A published YouTube video's title, tags, playlist and thumbnail can be changed in place; YouTube's own thumbnail test runs only in YouTube Studio, so a thumbnail is tried against another by swapping it and reading the video's results after a few days.
 
 Platforms restrict an account that acts like a machine, so pace matters. Each account posts at most 25 times an hour (a post past that waits and goes out by itself) and, in a day, 100 times on Instagram, 250 on Facebook and Threads, 50 on X, 25 on Pinterest, and 15 videos and 15 photo posts on TikTok. Limits are per connected account. Pinterest also asks for fewer than 10 pins in a row. LinkedIn and Instagram turn away posts that read as copies, so each account gets its own wording. A refusal that names a wait means wait: sending again sooner lengthens it. Where an account is not connected, hand over the item's url and the text by the route the user has, platform by platform.
 
@@ -82,7 +84,7 @@ Platforms restrict an account that acts like a machine, so pace matters. Each ac
 - Each platform's item is at the aspect ratio the user chose, rendered clean.
 - Each text fits its platform: the hook in the first line, five hashtags at most on Instagram, 280 characters on X.
 - Links and handles are real.
-- The time is in the user's time zone, and the user said yes.
+- The time is in the user's time zone, and the post is within what the user asked for or approved.
 
 ## Handover
 

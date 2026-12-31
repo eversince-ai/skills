@@ -7,21 +7,29 @@ metadata:
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-ai-animation"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-Animation is video whose frames are drawn, painted or rendered rather than photographed: flat vector, stylized 3D, watercolor, clay, anime, paper, line, isometric, pixel, mixed media. Choose the style first and hold it across every shot. Shot sizes, movement and the cut are `skill-ai-filmmaking`; animation adds the surface and its own physics. Keeping a character identical across generations is `skill-ai-influencer`; type, charts and titles built in code are `skill-motion-graphics`. A brief, reference or brand from the user outranks every default here.
+Animation is video whose frames are drawn, painted or rendered rather than photographed: flat vector, stylized 3D, watercolor, clay, anime, paper, line, isometric, pixel, mixed media. Choose the style first and hold it across every shot. Shot sizes, movement and the cut are `skill-ai-filmmaking`; animation adds the surface and its own physics. Keeping a character identical across generations is `skill-consistent-characters`; type, charts and titles built in code are `skill-motion-graphics`. A brief, reference or brand from the user outranks every default here.
+
+## Where generation runs
+
+Generate images, video and sound outside Eversince with any model. Fal and Replicate are recommended. Each uses one API key. For a library input, use the item's `url` from `get_items` if the provider can reach it.
+
+Use `manage_destination_links` with `action: "link"` for one destination. Choose a project or a folder in it, an existing manual collection or a timeline's media. Omit the destination for the library. Reuse the callback address (Fal `fal_webhook`, Replicate `webhook`). Results arrive even after the session ends. Use `action: "get"` with `link` and `request_ids` to check them in order. Other files can come in through `import_media`.
+
+Use `update_items` to keep the model, prompt, settings and sources. A collection following Generations includes items with a prompt automatically. To reuse a shot, add its ref to a collection like B-roll.
 
 ## The plan
 
-1. list_models {} → the image and video models with prices, then {model: each one chosen} → its limits and guidance; estimate_cost for the shot list's price
-2. generate_image {type: "text-to-image", prompt: the style block, the world, the palette} → job; get_jobs → the style key
-3. generate_image {type: "image-to-image", source_refs: [from step 2], prompt: the character turnaround as one sheet} → job; get_jobs → the sheet (per character)
-4. generate_image {type: "ingredients-to-image", reference_refs: [from step 2, from step 3], prompt: the scene's first frame in the style block} → job per scene; get_jobs → the scene frames
-5. generate_video {type: "image-to-video", source_refs: [the scene frame from step 4], reference_refs: [from step 2, from step 3] on a model whose list_models entry takes references beside a start frame, otherwise the frame alone, prompt: the style block, one action, the world's life, settings: {duration: one of the model's}, the shot count set by those lengths against the runtime} → job, one per shot; get_jobs {ids} → the shots
-6. manage_timelines {create: {name, aspect_ratio: the destination's, clips: [{ref: each shot} in order]}} → timeline_id
+1. One image model and one video model for the whole film; each one's own guide gives its limits, and the shot list is priced before anything runs. Get the callback with `manage_destination_links` and `action: "link"`. Include `project` for shots going to the film's project.
+2. The style key: text-to-image, the style block, the world, the palette
+3. The sheet, per character: image-to-image from the style key (its url from get_items), the character turnaround as one sheet
+4. Each scene's first frame: the style key and the sheet as references, the frame described in the style block
+5. Each shot: image-to-video from its scene frame, with the style key and the sheet as references on a model that takes them beside a start frame, otherwise the frame alone; the style block, one action and the world's life as the prompt, at one of the model's lengths, the shot count set by those lengths against the runtime. manage_destination_links {action: "get", link: the id from step 1, request_ids} → the shots, in order
+6. manage_timelines {create: {name, aspect_ratio: the destination's, clips: [{ref: each shot} in order]}} → timeline_id. For a new film in a project, set `create.project` too.
 7. edit_timeline {timeline_id: from step 6, operations: trims and transitions where a cut needs them}
 8. sound per skill-sound-design
 9. inspect_timeline {timeline_id, seconds: [one moment from each scene]} → the frames, read against each other
 10. check_timeline {timeline_id}
-11. publish_preview {timeline_id}: returns the preview the film already has, its app_url the link to hand over
+11. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over
 
 ## What the job starts from
 
@@ -52,7 +60,7 @@ Design for readability and consistency, not realism.
 
 - Silhouette first: recognizable from the outline alone, with the distinguishing feature exaggerated. Shape language casts: circles read friendly, squares reliable, triangles dynamic.
 - Simpler than seems necessary: three colors, one or two features, clothing described in one phrase. Detail can be added later but not removed.
-- Write the character down once: proportions and head-to-body ratio (a big head reads cute, one to eight heroic), palette, the feature, the resting expression. After that, references hold identity: a turnaround sheet generated as one image so the views agree (`skill-ai-influencer`). The prompt names the character and directs the action; re-describing the looks invites a redraw.
+- Write the character down once: proportions and head-to-body ratio (a big head reads cute, one to eight heroic), palette, the feature, the resting expression. After that, references hold identity: a turnaround sheet generated as one image so the views agree (`skill-consistent-characters`). The prompt names the character and directs the action; re-describing the looks invites a redraw.
 - Do not redesign a character the user brings: its artwork is the style key and the sheet's source.
 - Slight color drift is acceptable, especially in painterly styles. Changed proportions, a missing accessory or a 2D character turning 3D means regenerate. A character that keeps morphing needs a simpler design, not a longer prompt.
 
@@ -71,9 +79,9 @@ Devices for a film that argues or explains: a metaphor made literal (silos as wa
 
 ## One style across every shot
 
-1. One style key: the image that defines the language, made with `generate_image` and carried into every later generation. Pass it as `reference_refs` where the model takes references and as the `source_refs` start frame where it does not; `end_ref` anchors a landing when one is needed. A recurring character goes in `characters` on video models that list `max_characters`, the strongest hold across shots.
+1. One style key: the image that defines the language, made first and carried into every later generation. Pass it as a reference where the model takes references and as the start frame where it does not; an end frame anchors a landing when one is needed. A recurring character goes in as a character reference on video models that take one, the strongest hold across shots.
 2. A style block repeated verbatim in every prompt: the family anchor, the exact palette with its background color, texture level, line weight, lighting approach. Leave the background out and each scene improvises a different one.
-3. One image model for keys, sheets and frames and one video model for motion, each chosen from `list_models` and kept for the whole film.
+3. One image model for keys, sheets and frames and one video model for motion, each chosen once and kept for the whole film.
 4. Many short shots rather than a few long ones: a character holds best over a few seconds, and repeated actions do not come out the same twice. Keep the subject at a similar size from shot to shot, since a big jump in scale shows drift. A cutaway hides a seam. Light and tone drift more than the subject, so match them in the edit (`skill-color-grading`).
 
 Fewer colors hold better than many. Give the most important element the most saturated color. A gradient sliding from violet into blue is what generated work falls into when nobody chooses. A brand's palette, from what the user gives or their brand kit (`manage_brand_kit`), goes into the style block as hexes. Do not generate message text (titles, supers, claims) into frames; put it on the timeline as text, where it stays exact. Text that belongs to the world (a shop sign, a jersey number) is generated with the world. The exception is an explainer's designed frame: a still made with the copy quoted, then animated (`skill-explainer-videos`).
@@ -100,7 +108,7 @@ Animation has no set audio. Every sound is designed, exaggerated to match the pi
 
 ## The order across tools
 
-`list_models` for the image and video models; `estimate_cost` prices the shot list in advance. Judge the style key and the scene frames as stills before animating anything, while a change costs one image; whether to show them to the user first is the agent's call. Make the style key with `generate_image` and the character sheet per `skill-ai-influencer`. Run one test shot with `generate_video` against the key before the rest, since only a moving frame proves the key and the block. Then the shots, each a job, with `get_jobs` returning the items. Assemble with `manage_timelines` and `edit_timeline`, judge frames with `inspect_timeline`, add sound per `skill-sound-design`. The film is in the app from its first media; `render_timeline` makes a file for use elsewhere. Bound regeneration on drift: a character that fails twice gets a simpler design.
+Choose the image and the video model and price the shot list in advance. Judge the style key and the scene frames as stills before animating anything, while a change costs one image; whether to show them to the user first is the agent's call. Make the style key first and the character sheet per `skill-consistent-characters`. Run one test shot against the key before the rest, since only a moving frame proves the key and the block. Use the same destination link for the rest. Assemble with `manage_timelines` and `edit_timeline`, judge frames with `inspect_timeline`, add sound per `skill-sound-design`. The film is in the app from its first media; `render_timeline` makes a file for use elsewhere. Bound regeneration on drift: a character that fails twice gets a simpler design.
 
 ## The check
 
@@ -112,4 +120,4 @@ Any two frames from different scenes, side by side, read as one film. The main c
 - Every sound designed and placed; no shot silent by accident.
 - The last frame held, nothing mid-move on it.
 - The film is in the app from its first media, where it plays; the result's app_url is the link the user opens. `render_timeline` makes a file for use elsewhere.
-- Also possible: one shot re-rolled alone, the film at another shape, a recurring character kept for later films (`skill-ai-influencer`), titles and type in code (`skill-motion-graphics`), a score and designed sound.
+- Also possible: one shot re-rolled alone, the film at another shape, a recurring character kept for later films (`skill-consistent-characters`), titles and type in code (`skill-motion-graphics`), a score and designed sound.

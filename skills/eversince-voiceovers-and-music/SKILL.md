@@ -7,7 +7,15 @@ metadata:
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-voiceovers-and-music"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-This skill makes a voiceover from a script and gets the video its music. Generation is `generate_audio`, in credits. Every take is kept beside the timeline so the user can choose. The mix, effects and cleaning a recording are `skill-sound-design`. What the user asks for outranks every default here.
+This skill makes a voiceover from a script and gets the video its music. Every take is kept beside the timeline so the user can choose. The mix, effects and cleaning a recording are `skill-sound-design`. What the user asks for outranks every default here.
+
+## Where generation runs
+
+Generate images, video and sound outside Eversince with any model. Fal and Replicate are recommended. Each uses one API key. For a library input, use the item's `url` from `get_items` if the provider can reach it.
+
+Use `manage_destination_links` with `action: "link"` for one destination. Choose a project or a folder in it, an existing manual collection or a timeline's media. Omit the destination for the library. Reuse the callback address (Fal `fal_webhook`, Replicate `webhook`). Results arrive even after the session ends. Use `action: "get"` with `link` and `request_ids` to check them in order. Other files can come in through `import_media`.
+
+Use `update_items` to keep the model, prompt, settings and sources. A collection following Generations includes items with a prompt automatically. To reuse a shot, add its ref to a collection like B-roll.
 
 ## The plan
 
@@ -19,11 +27,11 @@ This skill makes a voiceover from a script and gets the video its music. Generat
 
 ## The voice
 
-`list_models` with type voice lists the voices with gender, age, accent and style; naming one returns its description and a `sample_url` to hear it. With no `voice_id`, `generate_audio` uses the brand kit's voice if it has one, else the default. Every voice speaks every language `language` takes. Pick for the video and its audience (age, energy, accent), and keep the same voice and settings across a series.
+A voice model's own library lists its voices with gender, age, accent and style, each with a sample to hear. Pick for the video and its audience (age, energy, accent), and keep the same voice and settings across a series.
 
 ## The script and the tags
 
-`generate_audio` reads the text exactly as written, so the script is where you direct the read.
+A voice model reads the text exactly as written, so the script is where you direct the read. The tags below are ElevenLabs' (v3 and later); another model's guide gives its own.
 
 - **Spell it as said:** numbers, dates, prices, abbreviations and symbols written out ("two thousand twenty-six", "forty percent", "Doctor"). A name it mispronounces can be written in IPA between slashes ("/ˌbaɪoʊˈkemɪstri/"), or respelled.
 - **Rhythm:** commas and full stops set the pace, an ellipsis adds a pause and weight, a word in capitals takes the emphasis.
@@ -33,7 +41,7 @@ This skill makes a voiceover from a script and gets the video its music. Generat
 
 ## Takes
 
-- `stability` (default 0.5): higher holds one delivery across takes, for narration and a series; lower is more expressive and varies more. `similarity_boost` (default 0.75) is how closely it tracks the voice. `seed` gives a close repeat. A read that comes out over-dramatic takes plainer tags and a little more stability; a stiff one, a little less (ElevenLabs' v4 guidance).
+- Stability (0.5 by default on ElevenLabs): higher holds one delivery across takes, for narration and a series; lower is more expressive and varies more. Similarity is how closely it tracks the voice, and a seed gives a close repeat. A read that comes out over-dramatic takes plainer tags and a little more stability; a stiff one, a little less.
 - Make two or three takes and pick on emphasis, pronunciation and clean sound. Fix a stumble or a wrong stress in the script or the tags and regenerate only that sentence.
 
 ## Music
@@ -41,7 +49,7 @@ This skill makes a voiceover from a script and gets the video its music. Generat
 Unless the user has something else in mind, music is one of two things:
 
 - **The user's track,** brought in with `import_media` (or already in the library, `search_library` type audio). The user is responsible for its rights.
-- **Generated,** with `generate_audio` kind music, where the user has credits; with none, it is an option to offer beside the user's own track, not a condition. The tool's description says what each of the three takes (a timed arrangement, a named key and tempo, an exact duration, lyrics), and the user can pick one. Only elevenlabs takes an exact `duration`. google and minimax set their own length, so for a short video the track is trimmed on the timeline.
+- **Generated** with a music model, offered beside the user's own track. Some models take an exact length, a timed arrangement, a key and tempo, or lyrics; the model's guide says which. A track that sets its own length is trimmed on the timeline.
 
 **The prompt reads like session notes:** genre, tempo, key, two precise mood words (yearning, defiant, not happy or sad), the instruments, the structure, and what to leave out ("no slow intro, no fade out"). Instrumental is the default; vocals when the lyrics are the point.
 
@@ -49,7 +57,7 @@ Unless the user has something else in mind, music is one of two things:
 
 ## Keeping and placing
 
-Attach every take to the timeline (`timeline_media` attach) so the user can hear and swap them in the app; rename where the names do not tell them apart (`update_items`). Place the chosen voice on its own track (`edit_timeline` addTrack kind "audio", addClip by ref). `duck_music` with `ref` lays the chosen track under the cut and dips it under every word, then `level_audio` for the platform. To land cuts on the music's beats, see `skill-sound-design`.
+A destination link for the timeline (`manage_destination_links` link with `timeline_id`) lands every take in its media, so the user can hear and swap them in the app; rename where the names do not tell them apart (`update_items`). Place the chosen voice on its own track (`edit_timeline` addTrack kind "audio", addClip by ref). `duck_music` with `ref` lays the chosen track under the cut and dips it under every word, then `level_audio` for the platform. To land cuts on the music's beats, see `skill-sound-design`.
 
 ## Handover
 
@@ -58,10 +66,10 @@ Attach every take to the timeline (`timeline_media` attach) so the user can hear
 
 ## An example plan
 
-1. list_models {type: "voice"}; a candidate's sample with {type: "voice", model}
-2. generate_audio {kind: "voiceover", text: the script with its tags, voice_id, stability} two or three times
-3. import_media the user's track, or generate_audio {kind: "music", prompt} two to four times; get_jobs for each
-4. timeline_media {timeline_id, attach: every take}
+1. manage_destination_links {action: "link", timeline_id} → the address
+2. Two or three voiceover takes on a voice model, the script with its tags, the address as each request's callback
+3. import_media the user's track, or two to four music versions on a music model with the same callback
+4. manage_destination_links {action: "get", link, request_ids} → every take, in the timeline's media
 5. edit_timeline {timeline_id, operations: [addTrack {track: {kind: "audio", id: "voice"}}, addClip {trackId: "voice", ref: the chosen take}]}
 6. duck_music {timeline_id, ref: the chosen track}; level_audio {timeline_id, platform}
 7. check_timeline {timeline_id}; publish_preview {timeline_id} → the link

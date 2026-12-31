@@ -88,6 +88,8 @@ A `person` mask written in the same `edit_timeline` call that adds its clip is s
 
 A motion graphic draws what the timeline cannot: fragments, depth, designed shapes. Code craft is in `skill-motion-graphics`. Footage goes inside a graphic as a `video` control and a still as an `image` control, each set in `values` to the library item's ref.
 
+**Choosing a transition.** Most joins are a straight cut. A `dissolve` of about half a second (15 frames at 30 fps) says time has passed; `fade`, a dip through black of 0.6 to 1 second, marks a new chapter or the end. Between two pieces of the same talking shot a dissolve looks like a morph, so that join stays a cut. A transition shows frames from past each side of the cut, so it can bring back a blink or the mouth of a word the cut took out: draw the frames across the join.
+
 **Designed transitions.** The Transitions shelf (`get_templates` {shelf: "Transitions"}) lists every designed transition. Place one with `compose_motion` `template`, centered on the cut, so the frame is covered at the cut point. The built-in clip transitions (`transitionIn`: fade, dipwhite, dissolve, wipe, push, slide, iris, clock, zoom, blur, whip, spin) are plainer and need no graphic. Use one style through a video.
 
 **Accents on a cut.** Short, a few frames to under a second:
@@ -236,7 +238,7 @@ underneath the frame's own black shows through, and `check_timeline` reports a b
 ends under the clip over it: a shorter background is placed again after itself (addClip, a loop
 where its last frame meets its first) or slowed to length (setSpeed under 1). What plays behind is the user's shot, footage from
 their library (`search_footage`), stock video (`search_stock` kind video, then `import_media` url),
-or a generated background, in credits. A grade matching the subject's light to the new
+or one from an outside model. A grade matching the subject's light to the new
 background is what makes the composite read, on the background as often as on the person.
 
 ### When not to
@@ -266,7 +268,7 @@ A word behind a presenter:
 3. edit_timeline {timeline_id, if_revision: from step 1, operations: [addTrack above, addClip text on it spanning the beat, addTrack above that, copy of the shot on it at the same trim by addClip with the same ref, source and span]} (or a separate `copy_clips` call)
 4. edit_timeline {timeline_id, if_revision: from step 3, operations: [updateClip {clipId: the copy's id from step 3, patch: {masks: [{id: "person", shape: "person"}]}}]}; get_jobs {ids: its job_ids} until the mask is read
 5. check_timeline {timeline_id}, then inspect_timeline {timeline_id, seconds: the beat's first, middle and last frame}: one call, the edge and the word judged by their look
-6. publish_preview {timeline_id}: returns the preview the video already has, its app_url the link to hand over
+6. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over
 
 A presenter keyed over their own screen recording:
 
@@ -275,7 +277,7 @@ A presenter keyed over their own screen recording:
 3. edit_timeline {timeline_id, if_revision: from step 1, operations: [addTrack {track: {kind: "visual", index: above the recording, id: "presenter"}}, addClip {trackId: "presenter", ref: the presenter, id: "presenter-clip"}, updateClip {clipId: "presenter-clip", patch: {effects: [{type: "colorkey", params: {keyColor, similarity, smoothness: from step 2}}]}}]}: the id given on addClip names the clip for the patch in the same call
 4. check_timeline {timeline_id}, then inspect_timeline {timeline_id, seconds: the first frame, the last, the fastest movement}: one call, the edge judged by its look
 5. Only where step 4 shows a rim, a hole or a stand: edit_timeline {timeline_id, if_revision: from step 3, operations: [updateClip with the whole colorkey entry again (effects replace whole), spillSuppression raised or a second colorkey entry for the screen's darker side, and a drawn rect mask where the frame holds a stand or an edge]}
-6. publish_preview {timeline_id}: returns the preview the video already has, its app_url the link to hand over; render_timeline {timeline_id, idempotency_key} for a file used elsewhere
+6. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over; render_timeline {timeline_id, idempotency_key} for a file used elsewhere
 
 ## What cannot be built here
 

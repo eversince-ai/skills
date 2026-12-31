@@ -21,7 +21,7 @@ reference or brand from the user outranks every default here.
 ## The plan
 
 1. transcribe_media {refs: the material, format: "lines"} (an item that comes back unread is read with {ref}, cloud processing) and inspect_media {refs, mode: "overview"}: the moments that raise questions marked
-2. The user's track; else generate_audio {kind: "music"} for a track made to fit the cut exactly, where the user has credits; else a stock track the user picked (search_stock {kind: "music"}, import_media {mode: "url", items: [{url}]}); with none, no music and the cut runs on picture and sound effects
+2. The user's track; else a track generated to fit the cut exactly on a music model and brought in (import_media or a destination link); else a stock track the user picked (search_stock {kind: "music"}, import_media {mode: "url", items: [{url}]}); with none, no music and the cut runs on picture and sound effects
 3. detect_beats {ref: from step 2}
 4. manage_timelines {create: {name, aspect_ratio}}
 5. edit_timeline {timeline_id: from step 4, operations: [addTrack {track: {kind: "audio", index: 0, id: "music"}}, addClip {trackId: "music", ref: the track}, addMarker per structural beat from step 3]}
@@ -30,7 +30,7 @@ reference or brand from the user outranks every default here.
 8. duck_music {timeline_id: from step 4} where dialogue lines are kept
 9. Only where the user asked for sound effects: search_stock {kind: "sfx", query: <impact or riser>} then import_media {mode: "url", items: [{url}]} and edit_timeline addClip on its frame … per effect
 10. check_timeline {timeline_id: from step 4}: the one check; a sheet only in the four cases below
-11. publish_preview {timeline_id: from step 4}: returns the preview the trailer already has, its app_url the link to hand over
+11. publish_preview {timeline_id: from step 4}: publishes its preview, its app_url the link to hand over
 
 Where no cut has to land on a beat (a teaser on a calm track, a cut led by its lines), steps 2 to 8 are three calls: manage_timelines {create: {name, aspect_ratio, clips: [{ref, source: [start, end]} per shot, in order]}}; the cards as in step 7; duck_music {timeline_id, ref: the search_stock id or the user's track, end_at: the second of the track's last hit or phrase end}, which places the track with that second on the last frame, levels it and ducks it under any lines kept.
 
@@ -41,7 +41,7 @@ Where no cut has to land on a beat (a teaser on a calm track, a cut led by its l
 - The material, usually existing footage: the finished work, the shoot, the launch video, a
   screen recording, the event's footage. With little footage (one image, a logo), build around it
   with stock B-roll (`search_stock` kind video), motion graphics (`compose_motion`) and, if the
-  user wants them, generated shots in credits.
+  user wants them, shots from an outside model.
 - Where it runs: 9:16 for a feed, 16:9 for a player or a screen.
 - Two lists. Must not show: the twist, the ending, the price before launch, any shot not cleared.
   Must appear: the title, the landing, a logo, each with the time it needs. They land last, so they
@@ -55,7 +55,7 @@ are merely good.
 ## The track decides the structure
 
 A trailer is cut to its music. A teaser can lay a track under a finished cut, where no cut has to
-land on a beat. Settle the track first: the user's own or one in the library; where the user has credits, music
+land on a beat. Settle the track first: the user's own or one in the library; music
 made to the trailer's length and beats (`skill-voiceovers-and-music`); `search_stock` music where the user picked it,
 chosen by what each result says it holds (a turn, a lift, a stop). Trim a stock or user track at a phrase
 end; a track cut mid-phrase is audible however clean the picture edit is.
@@ -113,7 +113,7 @@ the preset draws it smaller, so set `fontSize` on the clip to a tenth of the fra
 The track carries it, with silence at the drop out. If the user asks for sound effects, put impacts
 on the hardest cuts and run a riser into the escalation, each on an exact frame, the riser peaking
 where the change lands. Take effects from `search_stock` kind sfx, brought in with
-`import_media` url; use `generate_audio` sound_effect only when the user wants one made. If the
+`import_media` url; generate one on a sound effects model only when the user wants one made. If the
 material has dialogue, keep one or two lines: the one that states the stakes and the one that is
 the joke. A trailer that explains itself in dialogue is a synopsis with a score.
 

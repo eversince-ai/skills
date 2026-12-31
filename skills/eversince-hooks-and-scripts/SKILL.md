@@ -22,7 +22,7 @@ Use this to write what a video says before it is made: the hook and the script, 
 
 A video says one thing. Write it as one sentence first: what the viewer knows, believes or can do afterwards. A second thing is a second video. If the strongest hook does not fit the idea, change the idea, not the hook (Jenny Hoyos writes her Shorts hook first, ending second, middle last).
 
-If the script builds on material that already exists, read the material first, because the moments that exist decide the beats. Use `transcribe_media` for what was said in the user's recording and `search_footage` for moments across their library. Read a post the user wants to learn from the same way: `pull_posts` `transcript_of` on a TikTok or YouTube link for its words (another platform's post: `pull_posts` with its link as account, `keep_posts`, then `transcribe_media`), `inspect_media` on its first two seconds for its opening. Each `pull_posts` read uses a fraction of a credit; `estimate_cost` gives the figure.
+If the script builds on material that already exists, read the material first, because the moments that exist decide the beats. Use `transcribe_media` for what was said in the user's recording and `search_footage` for moments across their library. Read a post the user wants to learn from the same way: `research_posts` `transcript_of` on a TikTok or YouTube link for its words (another platform's post: `research_posts` with its link as account, `keep_posts`, then `transcribe_media`), `inspect_media` on its first two seconds for its opening. Each `research_posts` read uses a fraction of a credit; `estimate_cost` gives the figure.
 
 ## The hook
 

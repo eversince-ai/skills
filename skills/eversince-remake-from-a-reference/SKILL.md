@@ -15,7 +15,7 @@ lands on the first build. A brief or a brand from the user outranks every defaul
 
 ## The plan: a reference edit remade with the user's footage
 
-1. Get the reference in: `search_library` {query} or `get_items` {refs} if it is already in the workspace; `import_media` {mode: "url", items: [{url}]} for a file; `pull_posts` {source, account: the post's link} then `keep_posts` {posts: [its id]} for a social post (on YouTube and Reddit a post's link does not pull the post; a YouTube video's words come through `pull_posts` `transcript_of`)
+1. Get the reference in: `search_library` {query} or `get_items` {refs} if it is already in the workspace; `import_media` {mode: "url", items: [{url}]} for a file; `research_posts` {source, account: the post's link} then `keep_posts` {posts: [its id]} for a social post (on YouTube and Reddit a post's link does not pull the post; a YouTube video's words come through `research_posts` `transcript_of`)
 2. `inspect_media` {ref, cuts: true}: every cut and each shot's length
 3. `inspect_media` {ref, mode: "window", window: {start, end} for each section}: what happens in each
 4. `detect_beats` {ref: the reference}, where it is cut to music
@@ -38,9 +38,9 @@ brand's logo and a real person's face are left out unless they are the user's ow
 ## Getting the reference in
 
 A reference is read as a library item: one already in the workspace (`search_library` by its words,
-or `get_items` by ref), the user's upload, `import_media` for a hosted file, or `pull_posts` with
+or `get_items` by ref), the user's upload, `import_media` for a hosted file, or `research_posts` with
 the post's link as account and then `keep_posts`. A YouTube post comes without its video file: its
-words come from `pull_posts` transcript_of and the rest is described. `inspect_media` also reads a
+words come from `research_posts` transcript_of and the rest is described. `inspect_media` also reads a
 picture or video at a web address without keeping it. A reference that cannot be brought in is
 described in words, and the remake is as good as the description.
 
@@ -106,14 +106,14 @@ reference, one kind of thing per pass.
 
 ## Building from the numbers
 
-The breakdown is the brief. Each craft has its skill: the cut `skill-video-editing` or
+The breakdown is the brief. Each craft has its skill: the cut `skill-raw-to-final-cut` or
 `skill-short-form-videos`; graphics `skill-motion-graphics`; the look `skill-color-grading`; type
 and layout `skill-graphic-design`; captions `skill-animated-captions`; sound `skill-sound-design`.
 
 For shots that look like the reference's, `search_footage` with `like` (a moment of the reference
 by `ref` and `at_seconds`, or a picture) returns the closest moments in the workspace's indexed
 footage, with their spans. A reference video is indexed first (`search_footage` with its `refs`). A line the footage has nothing for is a gap the user fills: the nearest
-footage, a stock shot (`search_stock`, then `import_media`), a generated one (credits; the reference's people not reproduced), or the line
+footage, a stock shot (`search_stock`, then `import_media`), one from an outside model (the reference's people not reproduced), or the line
 left out. If the user can still film, the breakdown doubles as a shot list: each line says what to
 shoot, how framed and for how long. The handover names each gap and what filled it.
 

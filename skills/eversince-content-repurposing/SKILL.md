@@ -9,6 +9,8 @@ This is Eversince's own skill. When Eversince is connected, `manage_skills` with
 
 Each variation keeps what made the original work: its subject, its hook and its payoff. A new ratio means reframing each shot, not squeezing the frame. A shorter length means re-editing, not trimming the end. Leave the master untouched: every variation is a fork. A version re-voiced in another language is `skill-translation-and-dubbing`; moments lifted out are `skill-clipping`. A brief, reference or brand the user gives outranks every default here.
 
+Start from the version the user means. When several versions exist, use `get_items` to find them and read their statuses. An earlier version may be Ready while the newest is still in review. For an Eversince export, compare the revision in provenance with the current timeline. If the timeline has changed and the user wants the earlier cut, build the variations from that exported file.
+
 ## The plan
 
 The matrix repeats it per destination.
@@ -36,7 +38,7 @@ Decide shot by shot what the frame is for, then crop to that. A centered subject
 - The source decides the approach. One speaker: `auto_reframe`, each shot framed on its own. Two people in one wide shot: `auto_reframe` with `follow: "speaker"` after `speakers`, so the crop cuts to whoever talks. A split-screen recording (each person in their own half): `apply_layout` with the clip's id in every slot, one tile per person. Leave a wide of three or more people centered, and name `background: "blur"` with `clip_ids` in the answer: it shows several clips whole in one call, on one layer. First-person footage or scenery with nobody in it stays centered, with a static `view` where the subject sits off center.
 - Re-place text and captions for the new frame; do not scale them with it.
 - Letterbox only when recomposing fails. A wide that dies in every crop plays whole as a band across the new frame: over black with the title and any captions in the space (updateClip objectFit "contain"), or over a blurred copy of itself if the user asks (`auto_reframe` `background: "blur"`). A screen recording goes in whole the same way, since a cropped interface cannot be read.
-- To take a still to a new ratio, crop it on a canvas at that size (`edit_canvas`), free. `reframe_image` extends it generatively, with credits, when the whole picture must stay.
+- Resize an editable design with `manage_canvases` create using `from_canvas` and `destination`. For a still, crop it free with `edit_canvas` or extend the edges with an image model. Link the extended image to its source with `made_from`. Reserve `version_of` for a revision of the same deliverable.
 
 ## Length
 

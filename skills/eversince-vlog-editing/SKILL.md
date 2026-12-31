@@ -20,7 +20,7 @@ A vlog is a day, a trip or a stretch of life cut so the viewer lives it in the o
 
 ## Logging
 
-See everything before choosing anything. `transcribe_media` with `refs` and `format: "lines"` returns the words of every item that has them; an item with none is read with `ref` (over five minutes, a job). Action-led clips are read with `inspect_media` `overview`, then `window` into anything alive; the overview also shows footage that already carries text, and a `prompt` read (credits) hears music already in a clip. Log a scene as a scene: where, who, what happens, the one line that says why it matters, how it ends. Log the to-camera takes apart, since they are the narration, and mark any line that states the day's promise for the cold open. `search_footage` over the day's `project` finds a spoken moment across every item.
+See everything before choosing anything. `transcribe_media` with `refs` and `format: "lines"` returns the words of every item that has them; an item with none is read with `ref` (over five minutes, a job). Action-led clips are read with `inspect_media` `overview`, then `window` into anything alive; the overview also shows footage that already carries text, and a `prompt` read (credits) hears music already in a clip. Log a scene as a scene: where, who, what happens, the one line that says why it matters, how it ends. Log the to-camera takes apart, since they are the narration, and mark any line that states the day's promise for the cold open. Use `search_footage` with the day's `refs` to find a spoken moment across those clips.
 
 ## The user's own style first
 
@@ -67,13 +67,13 @@ These are the defaults when the user has no style of their own.
 - **On the beat:** in a passage with music, `detect_beats` on the track gives its beats; land the cuts of the passage on them. Talk is never cut to the beat.
 - **A punch-in on the funny or important line:** `auto_zoom` with `clip_id` and `moments_seconds` on that line, not a rhythm of punches everywhere.
 - **Speed:** a short time-lapse or a speed ramp through a walk or a drive (`setSpeed`; a ramp is `splitClip` into parts and one `setSpeed` each).
-- **B-roll by what is in it:** `search_footage` over the day's project finds the shot a line mentions (the coffee, the street, the screen) when the log did not tag it.
+- **B-roll by what is in it:** `search_footage` with the day's `refs` finds the shot a line mentions (the coffee, the street, the screen) when the log did not tag it.
 - **Silence as a beat:** cutting the music out for a second lands a moment harder than any effect.
 
 ## Voice, music and sound
 
 - **The scene's own sound** is the dialogue and the room. Clean a phone-mic recording where the user asks (`clean_audio`, cloud processing).
-- **Music** where the user wants it, under the cold open, the passages and the close, dipped under talk: `duck_music` with `ref` (the track, in the manual's order: the user's own first, stock only where the user picked it) places and ducks it in one call, measuring the track first (cloud processing); where it cannot be measured its level is kept with a warning, so check that `check_timeline` does not flag the music as loud, and lower the music clip's volume if it does. Change the track when the story shifts rather than looping one song under everything. A scene that should stand on its room alone has the music split out of it (splitClip and removeClip on the music).
+- **Music** where the user wants it, under the cold open, the passages and the close, dipped under talk: `duck_music` with `ref` (the track: the user's own first, stock only where the user picked it) places and ducks it in one call, measuring the track first (cloud processing); where it cannot be measured its level is kept with a warning, so check that `check_timeline` does not flag the music as loud, and lower the music clip's volume if it does. Change the track when the story shifts rather than looping one song under everything. A scene that should stand on its room alone has the music split out of it (splitClip and removeClip on the music).
 - **Rights:** a business account on TikTok can only use the commercial library, and that license does not carry to Reels or YouTube. Music that is not cleared on a long YouTube vlog sends its revenue to the rights holder. Use music the user can use, or leave room for a sound added in the platform's app.
 - `level_audio` with the platform once the cut is final (`skill-sound-design` for the mix).
 
@@ -105,7 +105,7 @@ Footage from a phone and a camera, or from different light, has to read as one f
 
 ## An example plan: a long vlog for YouTube
 
-1. search_library {project: "<the day's project>", type: "video"} for the items; transcribe_media {refs, format: "lines"}; inspect_media {ref, mode: "overview"} on the action-led items
+1. Use the day's video refs or find them with `search_library` {type: "video"}. Narrow by project, project folder or collection where useful. Read stored words with `transcribe_media` {refs, format: "lines"}. Check action-led clips with `inspect_media` {ref, mode: "overview"}.
 2. The log: each scene, each to-camera take, the details by the passage they can carry; the question the day carries
 3. manage_timelines {create: {name: "<the day> · vlog", aspect_ratio: "16:9", clips: per scene in the day's order, the to-camera bridge then the scene, each {ref, source: [start, end]}, a passage between scenes the same way}}
 4. get_transcript {timeline_id} and edit_timeline rippleDeleteRange on whole passages a scene loses

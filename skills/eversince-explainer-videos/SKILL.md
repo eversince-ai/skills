@@ -15,20 +15,20 @@ A brief, reference or brand from the user outranks every default here.
 
 ## The plan
 
-1. The script and the beat list, settled; list_models {type: "voice"} for the voice_id; estimate_cost for the voice
-2. generate_audio {kind: "voiceover", text: <beat 1>, voice_id, stability, idempotency_key} … one per beat; each job id is its item's ref. Priced and not made: step 3 creates the timeline empty, each beat's line goes on as a text clip at speaking pace, and step 4 is skipped
+1. The script and the beat list, settled; the voice chosen on a voice model
+2. One voiceover per beat on that model, brought in through a destination link (manage_destination_links link, then get with the request ids) → each beat's item. Not made yet: step 3 creates the timeline empty, each beat's line goes on as a text clip at speaking pace, and step 4 is skipped
 3. manage_timelines {create: {name, aspect_ratio, clips: [{ref: each voiceover from step 2}] in order}}
-4. get_transcript {timeline_id: from step 3, granularity: "words"}
+4. transcribe_media {timeline_id: from step 3}, then get_transcript {timeline_id: from step 3, granularity: "words"}
 5. compose_motion {timeline_id: from step 3, source_code, or template with values (the beat's own words and figures in place of the template's samples, its controls read with get_templates {id}), placement: {from_seconds: the beat's first word, duration_seconds}} … per beat or per run of beats
 6. search_stock {kind: "video", query} and import_media {mode: "url"} for a beat that wants the thing itself; edit_timeline addClip on a track above, on its word
 7. Only where the user asked for music or effects: duck_music {timeline_id: from step 3, ref: the user's track or a search_stock id the user picked}; a search_stock kind sfx on a landing
 8. For a feed, or where the user asked: captions {action: "generate", timeline_id: from step 3, template: "Social" for a feed, "Subtitles" for a player, style: {maxWords: 3}}
 9. level_audio {timeline_id: from step 3}; check_timeline {timeline_id: from step 3}: the one check; a sheet only in the four cases under The check
-10. publish_preview {timeline_id: from step 3}: returns the preview the video already has, its app_url the link to hand over
+10. publish_preview {timeline_id: from step 3}: publishes its preview, its app_url the link to hand over
 
-The user's own recording works the same: it goes on the timeline as the clip in step 3, then transcribe_media {timeline_id} runs before get_transcript.
+The user's own recording works the same: it goes on the timeline as the clip in step 3.
 
-Fully generated (a faceless channel, an all-AI look): steps 5 and 6 become generate_image per designed frame, checked as stills, then generate_video per section with the frame in reference_refs, placed on its beat's first word; step 7 is generate_audio {kind: "music"} placed with duck_music; the estimate in step 1 covers all of it.
+Fully generated (a faceless channel, an all-AI look): steps 5 and 6 become one designed frame per section from an image model, checked as stills, then one video per section from a video model with the frame as its reference, each placed on its beat's first word. Images, video and sound are generated externally (Fal and Replicate recommended). A link from `manage_destination_links` delivers to the library, a project or folder, a manual collection or a timeline's media. Step 7 is a track from a music model, placed with duck_music.
 
 ## What the job needs
 
@@ -81,24 +81,23 @@ the idea. Drop a beat whose purpose does not tie back now, while dropping costs 
 
 Make the narration first; every cut and reveal is timed to it.
 
-- Where the user wants their own voice, use their recording, transcribed with `transcribe_media` for its timing. Otherwise make one `generate_audio` voiceover per beat, with the same `voice_id` and `stability` on every call so
-  the takes share one delivery. A voiceover finishes inside the call: the job id is the item's ref,
-  `get_items` gives its duration, and its words ride on the item, so nothing needs transcribing.
+- Where the user wants their own voice, use their recording, transcribed with `transcribe_media` for its timing. Otherwise make one voiceover per beat on a voice model, with the same voice and stability on every
+  call so the takes share one delivery, and bring each in; `transcribe_media` gives its timing.
   Each clip's real length is its beat's length; revising a beat is one regeneration.
 - Set the delivery with tags before the line (a pace or a tone, such as "[calm, unhurried]"); `skill-voiceovers-and-music` has the tags. When a line runs longer than its picture, keep the
   delivery and extend the picture: hold the finished frame, or add a second shot.
 - For a short video where the flow across sentences matters more, make one file and read its beats
   from `get_transcript` sentences.
-- Spell the script the way it should be said (`generate_audio` reads the text exactly):
+- Spell the script the way it should be said (a voice model reads the text exactly):
   "C S V", "about four and a half million", "example dot com". Captions are cut from those words,
   and `captions` rewrite restores the written form with the timing kept.
-- When the voice is priced but not yet made, put the script on the timeline as text clips, one a
+- When the voice is not yet made, put the script on the timeline as text clips, one a
   beat, each held for its words at speaking pace, and cut the pictures to those. Once real takes
   exist, they replace the text and every reveal is retimed to its word.
 - A presenter on camera is one beat, not the whole video: the opening and the close, where a face
   earns trust; the pictures carry the rest. In the edX study, a face cut between slides held viewers
   better than slides alone. Generate the presenter's line as that beat's voiceover
-  and hand it to a video model that takes reference audio (`list_models` says which).
+  and hand it to a video model that takes reference audio.
 
 ## The pictures
 
@@ -125,13 +124,28 @@ alone or together:
   then a checklist of six rows at most. Draw nothing that suggests a screen the product does not have.
 - **Stock**: B-roll video and pictures (`search_stock` kind video or image, `import_media` url)
   where the thing itself is the best illustration, chosen by each result's description.
+- **A cited source**, where the script attributes a claim to a named person or outlet (a study, a
+  post, a report, a statement): the real page, post or chart, readable on a phone, with its
+  masthead or author, its date and its headline in frame. A narrow capture (a browser window about
+  500 px wide) keeps the text large. The capture comes from the agent's own browser and goes in
+  with `import_media` as a file it made (file or presign, or local through the desktop app);
+  `import_media` url takes media files, not web pages. The quoted words are highlighted as they
+  are said, a motion graphic over the image. Only a source that exists is shown: a recreated page
+  or a typed-out quote passes for evidence it is not, and where the real one cannot be found and
+  confirmed, another picture carries the beat. A source found by searching the web, rather than
+  one the user gave, is named to the user (outlet, date, address) for checking.
 
-- **Generated pictures**, in credits, instead of or on top of the above. One route that holds a
-  layout: generate the designed frame as one image (`generate_image`, copy in double quotes, the
-  bottom sixth empty where captions will burn in), then animate it with `generate_video`, the frame
-  in `reference_refs` and a prompt that builds the layout in the order the narration names it
-  (`list_models` says which models take references and their durations). Check the stills before
-  paying for any video.
+- **Generated pictures**, instead of or on top of the above. One route that holds a
+  layout: generate the designed frame as one image (copy in double quotes, the
+  bottom sixth empty where captions will burn in), then animate it on a video model that takes a
+  reference frame, with a prompt that builds the layout in the order the narration names it.
+  Check the stills before paying for any video.
+
+Where more than one kind could carry a beat, the order that holds attention is real footage of the
+thing, then real evidence or a photo, then a diagram that builds, and a text card last. A text card
+holds a few words (up to about six) for about 2.5 to 4.5 seconds and enters on the spoken word. A
+still that sits unchanged past 4 or 5 seconds goes dead: give it a slow push, a reveal, or the next
+picture.
 
 Decide one design system for every picture before the first frame (`skill-graphic-design`). A short video
 collapses to one idea, one picture, one build.
@@ -141,7 +155,7 @@ collapses to one idea, one picture, one build.
 The voice leads. Under it, add music where the user asks for it (`duck_music` with `ref`, the
 user's track or a `search_stock` id the user picked, placed, leveled and ducked in one call), and a sound effect,
 asked for the same way, on a landing the beat list names (`search_stock` kind sfx, `import_media` url, on its word's frame,
-quieter than the voice). `generate_audio` makes music or an effect that fits exactly, in credits.
+quieter than the voice). Music or an effect that fits exactly can be generated on a model and brought in.
 
 ## A faceless channel
 
@@ -150,7 +164,7 @@ A channel of episodes with nobody on camera (finding the topic, keeping one form
 ## Before anything is paid for
 
 Settle the script before the first paid call: a line changed now costs nothing, a regenerated voice
-or picture costs credits. Know the cost of what it will generate in advance (`estimate_cost`).
+or picture is paid for again at its provider. Know the provider's price in advance.
 Whether to show the user the script and its cost first is up to you.
 
 ## The order across tools
@@ -161,8 +175,7 @@ stills; video and code last, against the frames the narration gives.
 On the timeline: one `manage_timelines` create with aspect_ratio and the narration clips in order, as
 in step 3. `get_transcript` words returns every word as [index, text, from_frame, to_frame]; land each cut and
 reveal on the frame of its word. Inside a `compose_motion` clip, a reveal's frame is that frame
-minus the clip's own start. Get an uploaded clip's words with `transcribe_media` `timeline_id`;
-a generated voice already carries them. For feed work, `captions` generate with maxWords 3 to 4 under narration; the rest is in
+minus the clip's own start. Get a voice clip's words with `transcribe_media` `timeline_id`. For feed work, `captions` generate with maxWords 3 to 4 under narration; the rest is in
 `skill-animated-captions`.
 
 ## The check

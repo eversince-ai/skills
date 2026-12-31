@@ -1,5 +1,5 @@
 {
-  "version": "f2647e9303ef7091",
+  "version": "a8b9d219a5ee71b7",
   "skills": [
     {
       "name": "eversince",
@@ -32,10 +32,27 @@
       ]
     },
     {
-      "name": "eversince-video-editing",
+      "name": "eversince-raw-to-final-cut",
       "files": [
-        "SKILL.md",
-        "skill-talking-head.md"
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-color-grading",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-sound-design",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-b-roll",
+      "files": [
+        "SKILL.md"
       ]
     },
     {
@@ -51,49 +68,7 @@
       ]
     },
     {
-      "name": "eversince-short-form-videos",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "eversince-clipping",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-podcast-editing",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-animated-captions",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-vlog-editing",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-screen-recording-editing",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-sound-design",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-color-grading",
       "files": [
         "SKILL.md"
       ]
@@ -105,7 +80,56 @@
       ]
     },
     {
-      "name": "eversince-music-videos",
+      "name": "eversince-color-and-light",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-graphic-design",
+      "files": [
+        "SKILL.md",
+        "skill-design-looks.md"
+      ]
+    },
+    {
+      "name": "eversince-brand-style",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-making-carousels",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-making-thumbnails",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-product-photography",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-short-form-videos",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-podcast-editing",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-vlog-editing",
       "files": [
         "SKILL.md"
       ]
@@ -117,7 +141,31 @@
       ]
     },
     {
-      "name": "eversince-video-effects",
+      "name": "eversince-talking-head-videos",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-screen-recording-editing",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-music-videos",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-faceless-videos",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-commentary-videos",
       "files": [
         "SKILL.md"
       ]
@@ -132,50 +180,55 @@
       ]
     },
     {
+      "name": "eversince-video-effects",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-animated-captions",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "eversince-explainer-videos",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-making-thumbnails",
+      "name": "eversince-transform-video",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-making-carousels",
+      "name": "eversince-ai-filmmaking",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-graphic-design",
-      "files": [
-        "SKILL.md",
-        "skill-design-looks.md"
-      ]
-    },
-    {
-      "name": "eversince-photo-editing",
+      "name": "eversince-ai-animation",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-product-photography",
+      "name": "eversince-consistent-characters",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-brand-style",
+      "name": "eversince-voiceovers-and-music",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-social-trends",
+      "name": "eversince-hooks-and-scripts",
       "files": [
         "SKILL.md"
       ]
@@ -193,7 +246,7 @@
       ]
     },
     {
-      "name": "eversince-hooks-and-scripts",
+      "name": "eversince-social-trends",
       "files": [
         "SKILL.md"
       ]
@@ -205,19 +258,55 @@
       ]
     },
     {
+      "name": "eversince-keeping-content-organized",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-searching-your-backlog",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-public-links",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-publishing",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-content-repurposing",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "eversince-inbox-and-auto-replies",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "eversince-run-ads",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-image-ads",
+      "name": "eversince-ad-variations",
       "files": [
         "SKILL.md"
       ]
     },
     {
-      "name": "eversince-ad-variations",
+      "name": "eversince-image-ads",
       "files": [
         "SKILL.md"
       ]
@@ -242,78 +331,6 @@
     },
     {
       "name": "eversince-teasers-and-trailers",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-content-repurposing",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-publishing",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-inbox-and-auto-replies",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-public-links",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-keeping-content-organized",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-searching-your-backlog",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-ai-filmmaking",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-ai-animation",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-ai-influencer",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-transform-video",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-faceless-videos",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "eversince-voiceovers-and-music",
       "files": [
         "SKILL.md"
       ]

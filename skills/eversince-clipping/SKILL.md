@@ -7,7 +7,7 @@ metadata:
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-clipping"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-A clip is a moment that works without the recording around it. The viewer never saw the hour before it, so the clip has to carry its own setup and payoff. A moment that only makes sense to someone who was there is an excerpt, not a clip. This skill finds the moments and cuts them as a set of clips, or as one highlight (below). For a video built from the whole material, see `skill-video-editing`; for several cameras, `skill-podcast-editing`; for a short built around an idea, `skill-short-form-videos`. A brief, reference or brand from the user overrides every default here.
+A clip is a moment that works without the recording around it. The viewer never saw the hour before it, so the clip has to carry its own setup and payoff. A moment that only makes sense to someone who was there is an excerpt, not a clip. This skill finds the moments and cuts them as a set of clips, or as one highlight (below). For a video built from the whole material, see `skill-raw-to-final-cut`; for several cameras, `skill-podcast-editing`; for a short built around an idea, `skill-short-form-videos`. A brief, reference or brand from the user overrides every default here.
 
 ## The plan
 
@@ -33,7 +33,7 @@ Read the whole recording before judging anything. A line that looks flat alone c
 - **Action-led material** (sport, gameplay, an event): the index is still speech, the commentator's call or the streamer's reaction. Use frames to confirm a span, not to find one (`inspect_media` mode window over the candidate). A storyboard over hours is one frame every few minutes, and an eight-second peak falls between them.
 - **A library, not an item**: `search_footage` with a phrase returns spoken and visual moments across every indexed recording, with their spans. Use it to gather one subject from a backlog.
 
-What earns a mark: a surprising claim, a story with its own arc, a real laugh, a disagreement, a confession, a number that lands, the line everyone would quote tomorrow. In action: a turn, a peak, a reaction, a change of state. The shape decides the cut:
+What earns a mark: a surprising claim, a story with its own arc, a real laugh, a disagreement, a confession, a number that lands, the line everyone would quote tomorrow. In action: a turn, a peak, a reaction, a change of state. A mark carries one idea, stands alone, hooks in its first line and pays off before it ends, and the best are alive as well: energy rising in the voice, a mistake and its fix, a result appearing on screen beat a calmer passage that says the same thing. The shape decides the cut:
 
 - **The claim** is fastest and needs no setup, but dies if it is not surprising cold.
 - **The question and its answer** brings its context for free, at the cost of its first seconds.
@@ -58,7 +58,7 @@ A clip of someone speaking is a quotation, and tightening can break it. A late i
 - **Give it the context it cannot open without.** Read the first sentence aloud as a stranger would hear it. If it fails, open on the question that was asked, or put a short line on top ("asked about the layoffs").
 - **Use the least length that lands the payoff.** Most strong clips run about 20 to 45 seconds; go past a minute only for a story that holds. A YouTube Short over a minute is blocked worldwide if any part draws a Content ID claim (music or the show's own), so keep clips of material the user does not own under a minute there. With a transcript, `cut_clips` moves each edge up to 1.2 seconds to the nearest gap between words, and the result's final spans give each clip's real length. A clip that must run an exact length is placed with `edit_timeline` addClip and `snap: false`, which keeps the span as given even inside a word.
 - **One thought per clip, in one span or several parts.** Most clips are one span, the moment as it was said. When the recording spreads a thought out (setup at 6:00, a tangent, payoff at 9:10), cut it from its parts: `source` as several spans in playing order, tangent left out. Two thoughts near each other are two clips. Past three or four joins, an exchange stops sounding like a conversation.
-- **A join shows as a jump.** In a talking head, a join leaves the face jumping at the cut, like any jump cut. If the user wants it hidden, a scale change across the join does it: with `zoom` on the set each join opens punched in; without it, punch in on one side (`edit_timeline` updateClip transform) or lay B-roll over the join. Skip this on serious lines: a push-in on a confession editorializes it. Cut those as one span, which has nothing to hide.
+- **A join shows as a jump.** In a talking head, a join leaves the face jumping at the cut, like any jump cut. On a recording filmed with several synced cameras, the join reads as a real cut when the camera changes there (`switch_angle`), which beats a jump on the same shot. If the user wants it hidden on one camera, a scale change across the join does it: with `zoom` on the set each join opens punched in; without it, punch in on one side (`edit_timeline` updateClip transform) or lay B-roll over the join. Skip this on serious lines: a push-in on a confession editorializes it. Cut those as one span, which has nothing to hide.
 
 ## The set
 
@@ -74,7 +74,7 @@ A clip of someone speaking is a quotation, and tightening can break it. A late i
 - **A stream or tutorial with a face-cam**: set `layout` to where the camera sits, read off one frame with `inspect_media`. On tall and square clips the camera takes one band and the screen the rest, in place of reframe and zoom.
 - **Bleep**: when the destination or the person asks for it. `bleep` on the cut or on `edit_clips` covers the usual words with a tone and stars them in the captions.
 
-Anything specific to one clip is done with that clip's own `edit_timeline`: B-roll over a line (`search_footage` over the workspace's footage, `search_stock` kind video with `import_media` mode url, or a generated shot in credits), a graphic at a moment, a tighter in point. Remove dead air inside a clip with `remove_silence` on that clip, and fillers with `remove_words` and `matches` such as "um", "uh", "like". Both ripple every track of the clip, captions and punches included, so they can run after the cut; check a hook's timing afterwards.
+Anything specific to one clip is done with that clip's own `edit_timeline`: B-roll over a line (`search_footage` over the workspace's footage, `search_stock` kind video with `import_media` mode url, or one from an outside model), a graphic at a moment, a tighter in point. Remove dead air inside a clip with `remove_silence` on that clip, and fillers with `remove_words` and `matches` such as "um", "uh", "like". Both ripple every track of the clip, captions and punches included, so they can run after the cut; check a hook's timing afterwards.
 
 The first cut publishes the set's preview: every clip plays in place with its number, line and platforms, nothing rendered, and the preview follows the set as clips are fixed or added. When it is no longer needed, take it down with `publish_preview` `unpublish: true`. `render_clips` makes files for use elsewhere, for the whole set or named clips, one job each.
 
@@ -93,14 +93,16 @@ For a last pass over the whole set, see `skill-finish`.
 
 ## A highlight
 
-A highlight is one idea from the long recording, cut to stand on its own: the moment someone would send to a friend, complete enough to need nothing before it. Build it from one passage, or two or three that make the same point, each running long enough to land (five seconds or more), with cuts only where the idea needs a join. A run of one-liners from across the hour is a montage: it trades understanding for energy, so make one only when the user asks. Asked for highlights with no number, make a set of three to five, each its own clip; asked for one highlight, make one. If the user wants music, put it under the idea and end it as the idea lands (`duck_music` with `ref`).
+A highlight is one idea from the long recording, cut to stand on its own: the moment someone would send to a friend, complete enough to need nothing before it. Build it from one passage, or two or three that make the same point, each running long enough to land (five seconds or more), with cuts only where the idea needs a join. A run of one-liners from across the hour is a montage: it trades understanding for energy, so make one only when the user asks; an event recap cut to a track is in `skill-music-videos`. Asked for highlights with no number, make a set of three to five, each its own clip; asked for one highlight, make one. If the user wants music, put it under the idea and end it as the idea lands (`duck_music` with `ref`).
 
 ## Handover
 
 - A set of clips: 9:16 unless the platform takes another shape, captioned and leveled unless the user says otherwise, the payoff in the first seconds and each clip ending within a breath of it.
+- Each clip named by its point, not its timestamp, and one or two other moments worth a clip named with their times.
 - With it: the check's result and whether frames were drawn.
+- Post copy, when the user wants it: built on a verbatim quote from the speaker, never the interviewer's premise presented as the speaker's claim.
 - You can add B-roll where a clip needs it: from the user's footage (`search_footage`), stock, or generated.
-- The set in the app, where `cut_clips` already published its preview and every clip plays; the result's app_url is the link the user opens. `render_clips` makes the files for use elsewhere; for someone outside the workspace, `manage_public_links` create with the items the render made, uploaded first when only on the desktop app's computer.
+- The set in the app, where `cut_clips` already published its preview and every clip plays; the result's app_url is the link the user opens. `render_clips` makes the files for use elsewhere; for an outside audience, share the selected renders through `manage_public_links` with the requested access.
 - Also possible on a set: B-roll over a line, a hook line, emphasis words, punch-ins, pauses and fillers cut inside a clip, a crop that follows whoever talks, bleeped words, other shapes for other platforms, the files themselves.
 
 ## An example plan: a set of clips from one long recording

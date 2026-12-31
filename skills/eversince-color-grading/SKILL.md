@@ -48,8 +48,11 @@ How the numbers behave in the renderer:
 - Temperature is asymmetric: warm lays a sepia cast, cool rotates the hue toward blue. Warming 30 then
   cooling 30 does not get you back to the start, and a heavy warm value drags color toward brown. Use
   small values and judge them on the frame.
-- Tint rotates every hue in the frame, skin, sky and product together. It removes a cast; it can't
-  shift one color.
+- Tint rotates every hue in the frame, skin, sky and product together, and can't shift one color.
+  Despite its green and magenta ends it turns a green or magenta cast toward another hue rather than
+  taking it out. That cast, common under mixed studio LEDs or beside a daylight window, comes out on
+  the wheels: a small offset against it on gain and gamma (`inspect_color` `correction` gives the
+  numbers), judged on skin.
 - Highlights and shadows are luminance-weighted: shadows 30 opens up the dark end and leaves the mids
   and highlights alone.
 - Contrast at -100 is flat gray, at 100 a poster. Corrections belong well inside a third of the range;
@@ -70,7 +73,7 @@ a corner or a vignette, and a person mask for the subject or, inverted, the room
 Stills work the same way. A photograph on a canvas carries the same grade on its picture layer
 (presets and grain included), an adjustment layer over several layers is the canvas version of the
 adjustment clip, and a set of photographs is matched to a reference photo and given one look exactly
-like a cut (`edit_canvas`; finishing a single photograph is `skill-photo-editing`). Canvas layer
+like a cut (`edit_canvas`; finishing a single photograph is `skill-color-and-light`). Canvas layer
 effects are limited to shadow, blur, glow and duotone. The medium looks below that need halftone,
 scanlines, noise or a vignette have to be built on a timeline, so on a still the look comes from the
 preset, the wheels and duotone. Library items themselves can't be graded.
@@ -108,7 +111,8 @@ exposure, contrast and warmth on the knobs, where the next pass can read and adj
    agreement.
 2. **Exposure, then contrast**: match brightness across shots before color, because a cast reads
    differently at a different exposure. Then contrast, lightly.
-3. **Temperature and tint, small**: they pull a cast toward the reference; they don't rebuild a shot's
+3. **Temperature and tint, small**: they pull a cast toward the reference (a green or magenta cast on
+   the wheels, as above); they don't rebuild a shot's
    color. Viewers check faces first: hold the highlights, open the shadows a touch, keep warmth near
    zero. On a product, keep both at zero unless a frame shows a real cast, because the product's color
    is the claim.
@@ -218,4 +222,4 @@ A cut from mixed sources, corrected, and given one look in step 5 only where the
 5. edit_timeline {timeline_id, if_revision: from step 4, operations: [addTrack {track: {kind: "visual", index: above the pictures, id: "look"}}, addClip {trackId: "look", clip: {id, type: "adjustment", from: 0, durationInFrames: the cut's length, grade: the look, effects}}]}
 6. inspect_timeline {timeline_id, seconds: the same frames as step 2}
 7. check_timeline {timeline_id}
-8. publish_preview {timeline_id}: returns the preview the video already has, its app_url the link to hand over
+8. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over

@@ -27,7 +27,7 @@ A deck that plays on its own, narrated, is `skill-explainer-videos`; pictures cu
    on each copied text layer with that slide's claim; replaceImage where a slide has its own picture, then patchLayer its `crop` on the subject (a template's picture is center-cropped);
    addLayer chart where a slide carries figures]}.
 5. `inspect_canvas` {canvas_id: from step 1, scale: 0.5, grid: false}: the one check, twelve slides a call.
-6. `publish_preview` {canvas_id: from step 1}: returns the preview the set already has, its app_url the link to hand over; `render_canvas` {canvas_id, format: jpeg} for the files to post
+6. `publish_preview` {canvas_id: from step 1}: publishes its preview, its app_url the link to hand over; `render_canvas` {canvas_id, format: jpeg} for the files to post
    only for posting the files elsewhere, in order, or {format: pdf} for one document.
 
 ## What the job starts from
@@ -91,8 +91,8 @@ earlier deck, screenshots. Take figures from the user or a source; do not invent
 - Pictures, in this order: the user's own screenshots, product shots and photos, placed by ref;
   frames from their video (`extract_media` mode frame at the moment a slide's claim is said, found
   with `search_footage` or the transcript); stock photos, illustrations and icons (`search_stock`
-  kind image, illustration or vector, then `import_media` url); a generated image when the user
-  wants one, in credits. Show anything with words in it (a screenshot, a chart, a post, code) whole
+  kind image, illustration or vector, then `import_media` url); an image
+  from an outside model when the user wants one. Show anything with words in it (a screenshot, a chart, a post, code) whole
   at its own proportions, fitted inside its frame, and check its four edges for cut-off words, logos
   or controls. Crop to fill only for atmosphere.
 - Room type: at 1920 by 1080, headlines 72 to 96px, body 48px, nothing the audience must read below

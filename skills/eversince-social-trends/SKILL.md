@@ -7,7 +7,7 @@ metadata:
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-social-trends"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-This skill finds what is taking off in the user's field right now and what the user can do with it. You pull the field's top recent posts from the platforms with `pull_posts`; whatever repeats across them is a trend. You answer in the chat with every trend you found, one or many, each with its stage, the posts that show it and the angles the user can take on it. To read a single account on its own, use `skill-account-audit`.
+This skill finds what is taking off in the user's field right now and what the user can do with it. You pull the field's top recent posts from the platforms with `research_posts`; whatever repeats across them is a trend. You answer in the chat with every trend you found, one or many, each with its stage, the posts that show it and the angles the user can take on it. To read a single account on its own, use `skill-account-audit`.
 
 ## The plan
 
@@ -23,7 +23,7 @@ This skill finds what is taking off in the user's field right now and what the u
 - **Queries.** Use atomic queries, one to three words naming a thing ("standing desk"), or specific ones, five to fifteen words naming one event or launch. The vague middle returns the average of everything. Anchor a word with another meaning: "AI agent" alone also matches police and estate agents, so put "AI agents" beside the tools' own names. Drop off-topic posts before you count anything. If a query finds nothing, replace it; don't widen it until it matches anything.
 - **Per platform.** tiktok by query: order most-liked, posted this-week, `within_days` for the window; `content_type` all adds photo carousels. instagram: a query finds Reels, a #hashtag finds posts and Reels; posted last-week with `within_days`. youtube: `content_type` shorts for Shorts, which takes no order, so use `min_views` instead; posted this_week.
 - **What "top" means per platform.** tiktok orders by likes itself. instagram search and youtube Shorts have no popularity order (Shorts sorted by popularity come back nearly empty), so their pages arrive in the platform's relevance order and you do the ranking yourself, as below.
-- **The window.** Three to seven days for "this week". A filter one source honors is silently dropped by another (`pull_posts` lists which honors which), so don't read a result as windowed when the source ignored the window.
+- **The window.** Three to seven days for "this week". A filter one source honors is silently dropped by another (`research_posts` lists which honors which), so don't read a result as windowed when the source ignored the window.
 - **Traction.** Read the first page of each platform whole to learn the field's spread. Later queries take `min_views` or `min_likes` at about its top quarter, never a number from another field. `views_per_day` ranks what is rising above what is old and large; shares and saves, where TikTok gives them, weigh most.
 - **An empty or thin page means the filters, not the field.** Pull it again with the order alone before you say anything about the field. Never answer "nothing is trending" because your filters emptied a page.
 - **Other platforms, where the field lives there.** linkedin and x by query for a business or professional field. Both are ranked by a search engine and reach months back, so they show the background of a subject more than this week's movement, and `within_days` on them often leaves nothing. threads by query. reddit by query or a subreddit (r/name, rising for what is gaining) for what buyers and fans say in their own words.
@@ -76,17 +76,17 @@ In the chat, strongest first:
 
 State the scale of the read: how many posts, from which platforms, over what window.
 
-If the user wants them, you can also keep the posts (`keep_posts`, within two days of the pull, since a pull's video addresses expire, a TikTok video's within about six hours), save the read as a document (`save_document`, each kept post linked where a sentence names it as [Title](item:REF)), repeat the same read on a schedule you run, or write an angle into a script (`skill-hooks-and-scripts`).
+If the user wants them, you can also keep the posts (`keep_posts`, within two days of the research, since its video addresses expire, a TikTok video's within about six hours), save the read as a document (`save_document`, each kept post linked where a sentence names it as [Title](item:REF)), repeat the same read on a schedule you run, or write an angle into a script (`skill-hooks-and-scripts`).
 
 ## An example: a field this week on TikTok, Instagram and Shorts
 
-1. pull_posts {source: "tiktok", query, order: "most-liked", posted: "this-week", within_days: 7} → read the first page whole for the field's spread
-2. pull_posts {source: "tiktok", the next query, the same filters, min_views: about the first page's top quarter}, for each further query
-3. pull_posts {source: "instagram", query or "#hashtag", posted: "last-week", within_days: 7} per query
-4. pull_posts {source: "youtube", query, content_type: "shorts", posted: "this_week", within_days: 7, min_views} per query
+1. research_posts {source: "tiktok", query, order: "most-liked", posted: "this-week", within_days: 7} → read the first page whole for the field's spread
+2. research_posts {source: "tiktok", the next query, the same filters, min_views: about the first page's top quarter}, for each further query
+3. research_posts {source: "instagram", query or "#hashtag", posted: "last-week", within_days: 7} per query
+4. research_posts {source: "youtube", query, content_type: "shorts", posted: "this_week", within_days: 7, min_views} per query
 5. Set aside off-topic and paid posts; rank the rest by views_per_day, shares and saves, and views against followers; group what repeats into trends
 6. The same pulls with media: true for the five to ten that matter → inspect_media {urls, window 0 to 2 on each video} for the openings
-7. pull_posts {transcript_of: permalink} on the TikTok and YouTube ones, one page each; an Instagram one: keep_posts {posts: [its id]}, then transcribe_media {ref}
+7. research_posts {transcript_of: permalink} on the TikTok and YouTube ones, one page each; an Instagram one: keep_posts {posts: [its id]}, then transcribe_media {ref}
 8. Judge each trend and give it angles; answer in the chat
 
 ## What brands pay to run in the field

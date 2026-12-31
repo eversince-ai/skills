@@ -65,7 +65,7 @@ A plan turns into a finished post on the same card: attach the items and write t
 
 ## The hand-off
 
-A finished entry holds what posting needs: the items and the caption in the body. Once the user approves it, `manage_social_posts` create with its card_id sends it now or schedules it to the accounts they connected. Where the workspace keeps agents' posts for approval (`manage_social_accounts` list, agents), the post comes back held on its card and goes out when a person approves it there. Where an account is not connected, the items' public addresses (`get_items`) and the caption go out by the route the user has. Once posted, move the status to Published.
+A finished entry holds what posting needs: the items and the caption in the body. `manage_social_posts` create with its card_id sends it now or schedules it to the accounts the user connected, once their request or standing instructions cover it, or they have reviewed it where they asked to. Where the workspace keeps agents' posts for approval (`manage_social_accounts` list, agents), the post comes back held on its card and goes out when a person approves it there. Where an account is not connected, the items' public addresses (`get_items`) and the caption go out by the route the user has. Once posted, move the status to Published.
 
 A user who plans in another tool or posts straight from the platform may still find a calendar here useful as the place they and their agent work from: posts planned or placed next to the footage, then taken out to wherever they post. You can suggest it; don't assume it.
 

@@ -29,7 +29,9 @@ transparent over the footage.
 7. compose_motion and inspect_timeline once per remaining section, each placed by its seconds
 8. check_timeline {timeline_id}; its warning about a graphic over black is expected on a graphics-only video
 9. inspect_timeline {timeline_id, span: {start, end}} over the video, up to 60 seconds a call, for the arc as one strip and the stranger's read
-10. publish_preview {timeline_id}: returns the preview the video already has, its app_url the link to hand over; render_timeline {timeline_id, idempotency_key} for a file used elsewhere
+
+Before polishing, use `extract_media` {timeline_id, mode: "storyboard"} for feedback. The image shows up to 20 stills from the timeline. Check `not_drawn` for omissions.
+10. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over; render_timeline {timeline_id, idempotency_key} for a file used elsewhere
 
 Two overlays on an existing cut: a lower third, and a stat card timed to a spoken figure.
 
@@ -42,7 +44,7 @@ With no spoken figure, step 5 places the stat card on the line that makes the po
 
 6. inspect_timeline {timeline_id, seconds: [a settled frame of each, the count landing]}
 7. check_timeline {timeline_id}
-8. publish_preview {timeline_id}: returns the preview the video already has, its app_url the link to hand over
+8. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over
 
 ## The parts
 
@@ -210,12 +212,15 @@ styles and fonts from Google Fonts or jsdelivr (Fontsource). Pictures come from 
 addresses; an outside picture is imported with import_media first, and any other address is refused.
 No requests, frames, video or audio inside it; footage and sound go on the timeline. HyperFrames
 shader transitions are refused (they do not render frame-exact); transitions are the timeline's or GSAP. A relative
-address does not load. Its knobs are the variables its `<html>` declares (`data-composition-variables`), set with `values`; it takes no template or `save_as`, and its words are not read by text search, `change_language` or
-the text notes `inspect_timeline` returns, so its frames are judged by eye. A revision is
+address does not load. Its knobs are the variables its `<html>` declares (`data-composition-variables`), set with `values`; it takes no template or `save_as`. `change_language` translates its text knobs; words written
+into the document itself are not read by text search, `change_language` or the text notes `inspect_timeline`
+returns, so its frames are judged by eye. A revision is
 `compose_motion` with `html` and `clip_id`. A HyperFrames project of several files comes in as one
 document, its sub-compositions inlined and its pictures imported to the library and named
 `item:<ref>`. It renders in the cloud and through the desktop app;
-a render in a browser tab refuses it.
+a render in a browser tab refuses it. Where HyperFrames or Remotion is installed on the agent's own machine,
+a graphic can be built there with everything it offers (video and sound inside, shader transitions) and its
+render brought in with `import_media`, a transparent WebM where it sits over footage.
 
 ## The motion rules
 
@@ -399,8 +404,7 @@ statements, no product detail) · logo reveal (one moment, sound carries it).
 ## Audio
 
 If the video has music, the music comes before the design: the user's own track, then
-`generate_audio` music made to fit the video's length and hits exactly (a job, in credits) where
-the user has credits, a stock track (`search_stock` kind music) only where the user picked it. Measure beats with `detect_beats` (cloud processing). A hit lands
+music generated to fit the video's length and hits on a music model and brought in, a stock track (`search_stock` kind music) only where the user picked it. Measure beats with `detect_beats` (cloud processing). A hit lands
 about 0.1s (three frames at 30) ahead of the measured beat, where it reads as on it. On calm music
 the grid is the tracker's guess, so changes land on phrases instead. The rest of cutting to music is
 `skill-sound-design`. Sound effects make transitions physical; use them selectively. The video
@@ -448,7 +452,7 @@ it (a callout on a screenshot, a logo being revealed): an `image` or `video` con
 `values` to the library item's ref. Code draws interfaces, type, shapes and charts. A
 character, an illustration or a painted scene in SVG tops out at clip art, so take it from the user's
 own art, a stock illustration or icon (`search_stock` kind illustration or vector), or generate one
-(`generate_image`, credits; one made on a flat contrasting ground cuts out cleanly with
+with an image model (one made on a flat contrasting ground cuts out cleanly with
 `remove_background`). Place it as an `Img` with the moves built in code above it, and check its
 edge over a light and a dark ground.
 

@@ -1,11 +1,11 @@
 ---
-name: eversince-photo-editing
+name: eversince-color-and-light
 description: "A photograph finished the way a photographer would: straighten, light, color, a filter or look, looks to choose from; one photo or a set."
 metadata:
   publisher: eversince
 ---
 
-This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-photo-editing"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
+This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-color-and-light"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
 Finish a photograph the way a photographer would: the same picture, straighter, with better light
 and color and a look that suits it. Change how the picture reads, never what is in it; the person who
@@ -22,7 +22,7 @@ A brief, a reference or a brand from the user overrides every default here.
 4. `edit_canvas` {canvas_id, operations: [patchLayer the picture layer with straighten, a crop where asked, and grade {its correction's exposure, gain and gamma, then highlights, shadows, contrast, saturation, preset, intensity}]}.
 5. `edit_canvas` {canvas_id, if_revision, operations: [addSlide copyOf the first slide once per further photo of that shape]}, then one call with replaceImage on each copy's picture layer and patchLayer its own correction, straighten and crop.
 6. `inspect_canvas` {canvas_id}: the one look, the set at once.
-7. `publish_preview` {canvas_id}: returns the preview the set already has, its app_url the link to hand over.
+7. `publish_preview` {canvas_id}: publishes its preview, its app_url the link to hand over.
 
 ## What the job starts from
 
@@ -80,7 +80,7 @@ of one photo work the same way: copy the corrected slide once per look, give eac
 
 Clarity, texture, dehaze, sharpening, noise reduction, per-color hue and saturation (HSL) and lens
 corrections are not available. Contrast and the three wheels cover most of what clarity and HSL do.
-A noisy or soft photo can go through `upscale_media` (credits), which re-renders detail.
+A noisy or soft photo can be re-rendered by an upscaling model and brought back as its next version.
 
 ## Separating the subject
 
@@ -103,9 +103,7 @@ Each of these goes beyond a photographer's finish, and most cost credits or clou
 - Darken the background or lift a face on its own: an adjustment layer with `clip` and a
   `subject` or `background` mask (the mask reads the photograph: cloud processing).
 - A new background: `remove_background` (credits), the cutout over a color or a second picture.
-- Remove a spot, a person or an object: `generate_image` with `edit_points` or `mask_ref`
-  (credits). Compare it to the original at full size before it replaces anything.
-- More resolution: `upscale_media` (credits), which re-renders detail.
+- To remove a spot, person or object or increase resolution, give an image model the photo's `url` from `get_items`. Compare the result with the original at full size. For a chosen revision, set `version_of` on `import_media` or with `update_items` after delivery through a destination link.
 - A new scene around the subject: `skill-product-photography`.
 
 ## The check

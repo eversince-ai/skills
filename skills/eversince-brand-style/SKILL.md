@@ -15,11 +15,11 @@ video and image looks like it came from the same place. A brief or guidelines fr
 ## The plan
 
 1. Read what exists: `manage_brand_kit` {} returns the active kit and lists every kit
-2. Gather what the user has: logo files, brand guidelines (`read_document` on a PDF in the library), past posts (`pull_posts` on their account, or their library), their website (read with your own web tools, outside Eversince)
+2. Gather what the user has: logo files, brand guidelines (`read_document` on a PDF in the library), past posts (`research_posts` on their account, or their library), their website (read with your own web tools, outside Eversince)
 3. Read the colors and fonts off that material (below)
 4. Propose the style in the chat: the palette with roles, two fonts, the look in a sentence, a few do's and don'ts; the user agrees or changes it
 5. Save it: `manage_brand_kit` {colors, fonts, add_items: the logos with role "logo" and a name each, add_context: the look and the rules}
-6. Pin only what the user wants to reuse: a caption template, a text style such as a lower third, a saved graphic component, a voice (`manage_brand_kit` pin, one call each, with a note on when it applies)
+6. Pin only what the user wants to reuse: a caption template, a text style such as a lower third, a saved graphic component (`manage_brand_kit` pin, one call each, with a note on when it applies)
 7. Where the user wants to see it working: one sample image built with it (`skill-graphic-design`)
 
 Save what the user agreed to keep, nothing more. A section with nothing agreed stays empty, and a one-off choice for a single video or image stays with it.

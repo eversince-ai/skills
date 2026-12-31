@@ -1,13 +1,13 @@
 ---
-name: eversince-video-editing
+name: eversince-raw-to-final-cut
 description: "Raw footage into a finished video, following what is said: read all, the story, a loose cut, passes, levels and captions. Clips: clipping."
 metadata:
   publisher: eversince
 ---
 
-This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-video-editing"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
+This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-raw-to-final-cut"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-This skill turns raw recordings into a finished video. The story is in the material. If there is a script or plan, it is the spine and your work is choosing between takes. If there is none (an interview, an event, a shoot that went its own way), you find the through-line in what was said and captured. Work in the order editors do: see everything before choosing anything, build the story from the words, assemble loose, tighten in passes over the whole video, and finish last. Polishing a scene before the structure is settled means doing it twice. One person talking to camera has its own part, `skill-talking-head`. Separate clips from a long recording are `skill-clipping`; several cameras on one conversation are `skill-podcast-editing`. A brief, reference or style from the user outranks every default here.
+This skill turns raw recordings into a finished video. The story is in the material. If there is a script or plan, it is the spine and your work is choosing between takes. If there is none (an interview, an event, a shoot that went its own way), you find the through-line in what was said and captured. Work in the order editors do: see everything before choosing anything, build the story from the words, assemble loose, tighten in passes over the whole video, and finish last. Polishing a scene before the structure is settled means doing it twice. One person talking to camera has its own part, `skill-talking-head-videos`. Separate clips from a long recording are `skill-clipping`; several cameras on one conversation are `skill-podcast-editing`. A brief, reference or style from the user outranks every default here.
 
 ## The plan
 
@@ -58,11 +58,13 @@ Cutting speech is quoting, and the meaning stays the speaker's. The standards do
 
 Put the selects on one timeline in story order, cut generously: into the setup and past the landing. Trimming later is cheap; finding a lost frame again is not. `manage_timelines` create with `clips`, each {ref, source} as you recorded it in the read, builds it in one call; add a later select with one `edit_timeline` addClip. Selects carry their items' words onto the cut, which `get_transcript`, `remove_silence` and `remove_words` read. A marker (addMarker kind note) keeps a note on the cut itself.
 
+For a long cut or one with many graphics, review the structure early. `extract_media` {timeline_id, mode: "storyboard"} saves up to 20 stills from the timeline in one image for comments. `not_drawn` counts omitted clips. Each variation keeps its own storyboard.
+
 ## The passes
 
 One concern per pass, over the whole video each time.
 
-1. **Structure.** Does the order work? Does anything sag? Does each part still earn its place against the length? Move or cut whole sections. The hardest call is cutting good material that does not serve this video.
+1. **Structure.** Does the order work? Does anything sag? Does each part still earn its place against the length? Move or cut whole sections. The hardest call is cutting good material that does not serve this video. To fit a target length, take out whole passages before tightening lines, in about this order: asides that do not come back, a second example that makes a point already made (keep the clearer one), recaps and setup the viewer does not need, long build-ups to a point that lands as well sooner, and only then pauses and fillers. Keep the opening's promise and what pays it off, and anything the ending refers back to. After each cut, the next line still makes sense: no "as I said" pointing at removed words, no "the second thing" with the first gone. A stated maximum is a maximum ("under ten minutes" means under); stop once it is reached. Where the length can only be reached by cutting something the video needs, say what each such cut would lose and leave the choice to the user.
 2. **Rhythm.** Pace is how much the viewer is asked to take in, not how often you cut. Go faster where the subject is understood, the beat is emotional, the action repeats or music carries it. Go slower where there is text or an interface to read, a reaction or reveal has to land, or the talk is dense. Slower pacing that lets a person's character show can hold viewers better than constant cutting.
 3. **The trim.** Mechanical, after the judgement passes, and as far as the video wants: a user who asked for the pauses or the fillers kept gets them kept.
    - **Pauses:** `remove_silence` cuts every pause longer than `min_silence_ms` and keeps `speech_padding_ms` on either side. About 800 with 150 sounds natural; about 600 with 120 is the pace of a posted talking head; much below 400 takes the breaths, and a video with no breaths or pauses tires the ear. Keep the pause before a payoff and the laugh after a line: `keep` takes their [start, end] spans, and no pause touching one is cut.
@@ -71,7 +73,12 @@ One concern per pass, over the whole video each time.
    - **Cut points** go in the quiet between words, at the end of a phrase where the voice falls, never inside a word or on a rising line.
    - **Jump cuts** on a locked camera are part of the look of edited talk, and can stay. If the user wants them hidden, `auto_zoom` holds alternate segments closer, or a cutaway covers the join.
    - **Into a new speaker or scene,** a J-cut or L-cut softens the join: `detachAudio` on the clip, `unlinkClips`, then `trimClip` on the sound's edge a beat past the picture cut. Generate captions before these cuts: generated after, they can cover only the detached sound and leave stretches uncaptioned, so check that the caption track covers the whole cut. Nothing flags the overlap where both sounds play; check each one on frames (`inspect_timeline` with `span`).
+   - **Transitions:** a straight cut by default; a transition says something changed. A dissolve (about half a second) for time passing, a dip to black (`transitionIn` style "fade", 0.6 to 1 second) for a chapter turn or the end. Leave the cut straight between two pieces of the same talking shot: a dissolve there looks like a morph, and a punch-in hides the jump better. A transition shows frames from past each side of the cut, so it can bring back a blink, a false start or a word the cut removed: check the middle of each one on frames. The same kind of moment gets the same transition all through.
    - **Every join in speech** gets two or three frames of sound fade on each side so nothing clicks: `setKeyframes` on `volume`, 0 at the clip's first and last frame and 1 two frames in.
+
+## Essays and documentaries
+
+A narrated essay or a documentary moves at the pace of its argument. Hold 0.5 to 1.5 seconds after a reveal, a sharp turn or the close of a chapter, so it lands. A chapter turn can take a short chapter card while the music breathes. A person on screen gets a lower third (name and role, checked against the transcript) on their first appearance, held 4 to 5 seconds. Archival footage and photos keep their own look, left ungraded. Dropping the music out entirely gives a key moment more weight than any swell.
 
 ## Finishing
 
@@ -95,7 +102,7 @@ Add a punch-in, a push across a still or a framing that follows where the user a
 Nothing here watches the cut, so split the reads:
 
 - **What would render wrong:** one `check_timeline`. `ok` true is the pass; each warning in `issues` is still read and fixed where it is real.
-- **The words alone:** read `get_transcript` as the radio cut. The story holds, the first line earns attention, no sentence was joined into something not said, no word is clipped at a cut, and the last line is the landing with nothing after it.
+- **The words alone:** read `get_transcript` as the radio cut. The story holds, the first line earns attention, no sentence was joined into something not said, no word is clipped at a cut, what the opening promises is still delivered by what is left, and the last line is the landing with nothing after it.
 - **The shape:** `get_timeline`. It fits its length, opens on the strongest moment, and has no stretch of minutes without a change.
 - **The sag test:** the first stretch where attention has nothing new to hold is a structure problem. Go back to the structure pass.
 

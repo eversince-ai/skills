@@ -1,25 +1,22 @@
 ---
 name: eversince-faceless-videos
-description: "A channel with nobody on camera: the topic, one format kept episode to episode, voice and pictures, and staying clear of mass-produced."
+description: "Make a faceless video or continue a series with a consistent voice, visual style and episode structure."
 metadata:
   publisher: eversince
 ---
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-faceless-videos"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-A faceless video carries its story with a voice, words on screen and pictures, and nobody on
-camera. Done well it is a channel: a topic people keep coming back for, and episodes that sound and
-look like the same show. A brief, a reference or the user's own channel outranks every default here.
+A faceless video tells its story through narration, words on screen and pictures. Follow the user's brief and references. For a series, look for its project and format document with `get_workspace_overview` and `search_library`. Read any saved format with `read_document` before planning the episode.
 
-## The plan: a channel's first video
+## The plan
 
-1. The topic: if the user has none, find what is taking off in a niche they care about (`skill-social-trends`), and offer a few channel ideas, each with who it is for, why it can last, and three first episode titles; the user picks one
-2. The format, agreed once: Shorts (9:16, up to 3 minutes) or long-form (16:9, minutes); the pictures (motion graphics, the user's footage or screen recordings, stock, generated, or a mix); the voice (a generated one from `list_models` type voice, or the user's own recording)
-3. The first episode, made as `skill-explainer-videos` makes one: the script in beats, the voice, a picture per beat, captions, music where wanted
-4. The format written down: a document in the channel's project (below), so every later episode follows it
-5. `publish_preview` for review, then `skill-publishing` when the user posts it
+1. Start with the topic. For a new channel with no topic yet, use `skill-social-trends` in a niche the user cares about. Offer ideas for the user to choose from, each with an audience and three episode titles.
+2. Follow the format or choose the shape and length (for example, a 9:16 Short up to three minutes or a 16:9 long-form video), voice (recorded or generated) and visuals (footage, graphics, screen recordings, stock or generated media).
+3. Follow `skill-explainer-videos` for the script, voice, pictures, captions and optional music.
+4. Use `publish_preview` for review. For a series, keep the format current as described below. Use `skill-publishing` when the user wants to publish.
 
-With nobody answering, make the first idea as a Short with motion graphics and stock, its script on screen, and say that default in the handover.
+For an open-ended first draft, try a vertical Short with the script on screen, motion graphics and stock. Mention your choices.
 
 ## Choosing the topic
 
@@ -62,18 +59,22 @@ YouTube does not demonetize faceless channels. Its policy on inauthentic content
 - Variety inside the format: a held structure, but each episode's own opening, examples and pictures.
 - An AI persona presented as a human expert giving health, legal, money or political advice is the clearest case that is not monetized; a narrator's voice is not a persona.
 
-## The format document
+## Keeping a series consistent
 
-The first episode settles the format in a document (`save_document`, "<channel> format") in the channel's own project (`save_document` new_project: "<channel>"): the voice (`voice_id`, `stability`, tags), the length, how an episode opens, its beats and how it ends, the look (fonts, colors, the graphic style, the caption template), the intro and outro, the music. Every later episode reads it first, follows it, and lands in the project. A change the user asks for is written back into it. Reusable parts (a title card, a lower third, a caption template) are kept once: `compose_motion` save_as, `captions` save_template_as.
+A one-off can stand on its own. For a series, reuse the project or start one if useful. Keep the series format document with the work. If it doesn't exist, create it with `save_document`. Include the voice and settings, length, opening, beats, ending, music, fonts, colors, graphics and caption style. Save reusable graphics with `compose_motion` and `save_as`, and caption styles with `captions` and `save_template_as`.
+
+"No music this episode" applies to this edit. "No music from now on" belongs in the format document. Read it first, then use `save_document` with its `ref`, the returned revision as `if_revision` and the full revised text.
+
+If every episode opens with a different skyline shot, a collection can keep those clips handy for the next edit. Reuse them by ref.
 
 ## The check
 
 - The first two seconds say what the episode is about, with the voice and the picture together.
 - Every picture shows what its line says; nothing only decorates.
-- The episode reads as the same show as the last one, and still has something of its own.
+- For a series, the episode feels familiar and has something of its own.
 - Captions on for feeds, where most watch muted.
 
 ## Handover
 
-- The episode at its shape, in the app with its app_url; the format document in the channel's project.
+- Link to the video with its app_url. Include the format document if you created or changed it.
 - Also possible: the next episodes on a schedule (a routine in the user's agent, each reading the format first), a thumbnail per episode (`skill-making-thumbnails`), a Shorts cut of a long episode (`skill-content-repurposing`), the post text for each platform (`skill-publishing`).

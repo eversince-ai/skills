@@ -40,7 +40,10 @@ Every name and title goes on screen exactly as given.
 **Dressing a talking head** is planned from the words: `get_transcript` says what the speech claims.
 A person or company named takes a lower third where first said; a number said takes a stat card on
 that line; the strongest line a quote card; a thing shown a callout; each timed to the frame of its
-word, spread across the clip. Captions go on first and every
+word, spread across the clip. Much of the talk takes nothing and plays on the speaker: a roadmap
+("today I'll walk you through"), the lines into and out of a section, a rhetorical question, an
+offhand list of examples. Where the words come from a real post, article or chart, a screenshot of
+it, from the user or the library, reads truer than the same words typed into a quote card. Captions go on first and every
 card stays clear of their band. Where a card needs the room, the speaker shares the frame with it
 for that stretch: the speaker's clip split at its edges (`edit_timeline` splitClip) and that part
 laid out (`apply_layout`), full frame again once it clears.
@@ -102,8 +105,9 @@ Never across the face; above the captions when they are on.
 
 **Timing.** First move at 0.1s, every part landed by about 0.95s, then still. Out in 0.3 to 0.4s
 starting half a second before the clip ends, eased in, the parts that came in last leaving first,
-timed against `durationInFrames` so the exit lands wherever the clip is trimmed. Placed for at least
-4 seconds, about 5 as normal; a long name or title gets longer (read it aloud, then add a beat). Check it at the start and the end of its hold: text readable over one frame can vanish when the shot behind it brightens or gets busy, so give it a backdrop or a shadow when the footage changes under it.
+timed against `durationInFrames` so the exit lands wherever the clip is trimmed. Where the graphic
+ends on a hard cut, it leaves with the cut: no exit, held full to its last frame. Placed for 4 to 5 seconds, which reads whole for about 2.5 to 3.5 between the entrance
+and the exit; a long name or title gets longer (read it aloud, then add a beat). Check it at the start and the end of its hold: text readable over one frame can vanish when the shot behind it brightens or gets busy, so give it a backdrop or a shadow when the footage changes under it.
 
 **Mechanics.**
 - A bar carrying text wipes with `clipPath: 'inset(0 X% 0 0)'`, X 100 to 0: the card uncovers from
@@ -195,7 +199,8 @@ larger.
   ease such as `poly(4)` lands the figure a third early and freezes the last digits). The ring fills
   on the same ramp, only when the number is a share of a whole. The label arrives after the number
   lands. Tabular figures; the number sized to its final value so it never grows while counting. Past
-  2.5s one new thing arrives: the context. Shelf: Stats and progress (stat-big-count,
+  2.5s one new thing arrives: the context. Over a talking head it comes in on the spoken number and
+  stays about 2.5 to 4.5s, not stretched across the story around it. Shelf: Stats and progress (stat-big-count,
   stat-ring-percent, stat-card, stat-then-now, stat-row), Charts (chart-share-bar).
 
 ## Building it

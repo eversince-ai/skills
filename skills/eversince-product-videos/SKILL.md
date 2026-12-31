@@ -21,15 +21,15 @@ product does not have, so hold a step that takes time or skip it plainly.
 ## The plan
 
 1. inspect_media {refs: the photos and clips, mode: "overview"}: the strong takes marked against the shot list
-2. The user's track; else generate_audio {kind: "music"} where the user has credits, or a stock track the user picked (search_stock {kind: "music"}, import_media {mode: "url"}); with none, no music and the cuts follow the picture; detect_beats {ref: the track's item}
+2. The user's track; else one generated on a music model and brought in, or a stock track the user picked (search_stock {kind: "music"}, import_media {mode: "url"}); with none, no music and the cuts follow the picture; detect_beats {ref: the track's item}
 3. manage_timelines {create: {name, aspect_ratio: the destination's, clips: [{ref: each shot, source: its span} in shot order]}}
 4. edit_timeline {timeline_id: from step 3, operations: [addTrack {track: {kind: "audio", index: 0, id: "music"}}, addClip {trackId: "music", ref: the track}, moveClip and trimClip so each shot lands on its beat frame, cameraMove drift or slow-push on each still, updateClip volume 0 on clips whose sound fights the track]}
 5. Only where the user asked for sound effects: search_stock {kind: "sfx", query: the click} and import_media {mode: "url"}, edit_timeline addClip on its frame … per effect
 6. check_timeline {timeline_id: from step 3}: the one check
 7. inspect_timeline {timeline_id: from step 3, sheet: true}: the one picture
-8. publish_preview {timeline_id: from step 3}: returns the preview the film already has, its app_url the link to hand over
+8. publish_preview {timeline_id: from step 3}: publishes its preview, its app_url the link to hand over
 
-Generated shots, where a move a still cannot make is wanted (credits, priced first): generate_image {prompt: the shot's defining frame and the light and world block, reference_refs: [the product's images]} per shot, judged as a still, then generate_video {type: "image-to-video", source_refs: [that frame], end_ref where the landing matters, prompt: the one move}, each placed in step 3 among the clips and graded onto the footage.
+Generated shots, where a move a still cannot make is wanted: the shot's defining frame first, from an image model with the product's real images as references and the light and world block in the prompt, judged as a still; then that frame animated on a video model (image-to-video, an end frame where the landing matters, the one move as the prompt). Images, video and sound are generated externally (Fal and Replicate recommended). A link from `manage_destination_links` delivers to the library, a project or folder, a manual collection or a timeline's media. Each shot is placed in step 3 among the clips and graded onto the footage.
 
 ## What the job needs
 
@@ -58,13 +58,16 @@ One argument leads; any others serve it.
   launches, where the object is the news.
 - **The detail run**: macro to macro, material, mechanism, edge, finish. When craft is the argument.
 - **The demonstration**: the product doing its thing, feature by feature. When what it does is more
-  remarkable than how it looks.
+  remarkable than how it looks. On a screen it runs tight: about 0.1 to 0.2 seconds at each cut, a
+  payoff held half a second to a second, logins, cursor hunting and tab switching cut; zooms and
+  waits as in `skill-screen-recording-editing`.
 - **The world**: the product in the environment that says who it is for. For lifestyle positioning.
 - **The assembly**: the product building itself from its parts, or coming apart to show what is
   inside. For engineering stories.
 
-Whatever the structure, build toward the fullest view and end held on the product; the last frame
-is the one that lingers. On a store page or in an ad, proof beats polish: the product doing its job
+Whatever the structure, build toward the fullest view and end held on the product, or on an end
+card (the name, where to get it) of about two to four seconds that lands on a downbeat of the track;
+the last frame is the one that lingers. On a store page or in an ad, proof beats polish: the product doing its job
 answers a buyer's questions faster than a beautiful shot of it standing still.
 
 ## The shots
@@ -88,7 +91,7 @@ motion-control arm rather than a handheld one.
 
 Look at existing material before choosing: `inspect_media` overview for the whole item, window into
 what moves, frames as pictures. Mark strong takes against the shot list. A missing shot can be
-stock, a still with a camera move, or a generated shot (credits); generate only the shots that need
+stock, a still with a camera move, or a generated shot; generate only the shots that need
 it, not the whole film.
 
 ## Stills before motion
@@ -98,13 +101,13 @@ rise, reveal) on an image clip needs no generation, carries no fidelity risk, an
 film made from six photos. Generate only the moves a still cannot make: an orbit, a rack to a
 detail, the product turning. Fit photos and clips of different shapes into one frame with updateClip
 objectFit "contain" over a ground, or a crop through transform, both free. Extending a still to the
-film's ratio is `reframe_image`, a generation in credits; offer it where a crop loses the product.
+film's ratio is a generation on an image model; offer it where a crop loses the product.
 
 Decide generated shots as stills, where a change costs one image. Generate each shot's defining
-frame first (`generate_image`) with the product's real images in `reference_refs` and the
+frame first with the product's real images as references and the
 product kept as shown, and get it right (fidelity, light, composition) before animating. For a shot
 whose landing matters, the reveal or the last shot, decide both ends, the start frame and the frame
-it lands on, on a model that takes `end_ref`. Then `generate_video` from the chosen frame. Shots
+it lands on, on a model that takes an end frame. Then generate the video from the chosen frame. Shots
 from footage skip this: their frames exist, and generated shots are graded to match them, not the
 other way round.
 
@@ -115,7 +118,7 @@ then use it as the reference in every shot. Name the label's words, the logo and
 the prompt, in one line, as things that hold, since a model can drop small text and logos it was
 shown; leave the shape to the reference.
 
-The model's own guidance in `list_models` decides reference modes, multi-shot rules and durations.
+The model's own guide decides reference modes, multi-shot rules and durations.
 The corrections that hold across models:
 
 | The default | Why it fails | Instead |
@@ -129,12 +132,12 @@ The corrections that hold across models:
 ## Sound
 
 A product video is usually music-led. Settle the track before assembly (the user's own, then
-`generate_audio` music, which runs as a job, where the user has credits, `search_stock` music only where the user picked it) and cut the video to it:
+one generated on a music model and brought in, `search_stock` music only where the user picked it) and cut the video to it:
 cuts on the beats, the reveal on the drop or the quiet after it. `detect_beats` gives every beat
 and downbeat in source seconds; reading that grid and finding a brought track's strongest start are
 in `skill-sound-design`. Where the user asks for sound effects, they sell physicality (the click,
-the snap, the hum) placed on their exact frames: `search_stock` kind sfx first, `generate_audio`
-sound_effect when none fits and the user wants one made. Voiceover only when the destination
+the snap, the hum) placed on their exact frames: `search_stock` kind sfx first, one generated on a
+sound effects model when none fits and the user wants one made. Voiceover only when the destination
 expects it.
 
 ## Assembly
@@ -146,9 +149,10 @@ generate only where the destination needs spec lines; most product films carry n
 
 ## Delivery
 
-Review the film in the app (`publish_preview`), with comments on it. For people outside the
-workspace, a review page is `manage_public_links` create with the rendered film, opened without an
-account; comments on it arrive as threads on the link (`get_comments` with `link_id`). A cut
+Review the film in the app (`publish_preview`), with comments on it. For external
+review, `manage_public_links` puts the rendered film on a page, opened without an account. On a paid
+plan, `allow_comments` with `update` turns on visitor feedback, and `get_comments` with `link_id`
+reads the threads. A cut
 going to a finishing house leaves through `export_project` (Resolve, Premiere, Final Cut), written
 by the desktop app; color and effects do not carry over.
 
@@ -171,6 +175,6 @@ A last pass over the whole film is in `skill-finish`.
 ## Handover
 
 - The film at its destination's ratio and length; one for silent autoplay reads with the sound off.
-- Where it is cut to a track: the reveal on a downbeat, and the track ending on its landing, not at the file's edge.
+- Where it is cut to a track: the reveal and any end card on a downbeat, and the track ending on its landing, not at the file's edge.
 - It is in the app from its first media and plays there; the result's app_url is the link the user opens. `render_timeline` makes a file for use elsewhere.
 - Also possible: generated shots for a move a still cannot make, a social cut at other shapes, a silent loop for a page, sound effects on the product's own actions, spec lines typeset over it, a version cut to a different track.

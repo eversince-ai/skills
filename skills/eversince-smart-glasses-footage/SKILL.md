@@ -7,16 +7,15 @@ metadata:
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-smart-glasses-footage"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-A clip from camera glasses is what the wearer looked at, for as long as they looked, often with
-their hands at work. Nothing was framed for the cut, and each clip starts and stops with a tap at the
-temple or a spoken command. The viewer becomes the wearer. A brief, a reference or a brand from the
-user outranks every default here.
+Camera glasses show what the wearer saw, often with their hands at work. Follow the user's brief, references and brand.
+
+A bakery tour might belong in the user's cooking series project. A one-off cut can stand alone. If several shots of shaping dough will be useful again, keep them in a collection, including good takes left out of this edit.
 
 ## The plan: a 60-second vertical video from a day's clips
 
-1. Bring the clips in: `import_media` {mode: "local", paths, new_project: "Glasses", folder: "<day>"} through the desktop app, or {mode: "link", project, folder} for a page opened on the phone; `search_library` {project, folder, type: "video"} lists them with size and length
-2. Log the batch: `inspect_media` {refs: up to twelve, mode: "overview"}, then {ref, mode: "window"} where it matters; `transcribe_media` where the wearer talks
-3. `manage_timelines` {create: {name, aspect_ratio: "9:16", clips: [{ref, source: [start + 1, end - 1]} per select, in story order]}} → the timeline
+1. Find existing clips with `search_library`. Import missing ones as described below. Keep their refs.
+2. Log the batch with `inspect_media` and `transcribe_media` (see The log).
+3. In `manage_timelines`, set `create.name`, `create.aspect_ratio` to `9:16` and `create.clips` in story order. Each clip takes a `ref` and `source: [start, end]` in seconds. Set `create.project` if the edit belongs in a project.
 4. `auto_reframe` {timeline_id, subject: "any"}; `edit_timeline` updateClip {objectFit: "contain"} on a wide that should play whole
 5. `clean_audio` {ref, mode: "denoise", timeline_id, clip_id} on a windy clip
 6. Where the user wants them: music (`duck_music` {timeline_id, ref}), a place card (a text clip), a sped-up walk (setSpeed), captions (`captions` generate)
@@ -30,7 +29,8 @@ user outranks every default here.
 - Clips are short: 30 seconds by default, up to 3 minutes; on Vanguard up to 3 minutes at 3K and 5 at 1080p, a hyperlapse up to 30 minutes and slow motion up to 1. A day is many short clips.
 - Stabilization, slow motion and hyperlapse are set on the glasses. The timeline cannot steady a shaky clip, so the cut goes around shaky stretches.
 - The microphones sit near the ears: the wearer's voice close and clear, the world around it, wind where there was wind. Exposure is automatic: daylight is good, low light is grainy, a bright sky burns out and a backlit subject goes dark.
-- Clips reach the phone through the Meta AI app, as HEVC on iPhone and MP4 on Android. Clips copied to a computer are imported where they sit (`import_media` `local` through the desktop app), with a cloud copy unless `cloud_copy` is false; from a phone they are shared into the Eversince app or dropped on an `import_media` `link` page.
+- Clips reach the phone through the Meta AI app, as HEVC on iPhone and MP4 on Android. Share them into Eversince or use `import_media` in link mode. Once uploaded, use `search_library` with `upload_link` set to the page's `link_id`. On desktop, use local mode with `paths` and keep `results[].ref`. Local imports follow workspace sync settings unless `cloud_copy` is false.
+- On either import, use `project` for an existing project or `new_project` to start one if needed. Only projects take `folder`, for example a shoot date. `collection` can group files with or without a project.
 
 ## First-person grammar
 
@@ -48,7 +48,7 @@ Look at every clip before choosing. A clip that looks dull in a list is often wh
 
 - `inspect_media` `overview` on up to twelve clips a call shows the place, the hands, and a smudged lens or a hair across it. `window` looks closer at a stretch that matters.
 - `transcribe_media` with `refs` and `format: "states"` says which clips have words; read a talking clip with `format: "phrases"`, whose pauses are cut points.
-- `search_footage` with the `project` and `folder` finds one moment across the whole batch, after the clips are indexed.
+- Scope `search_footage` to the batch's `refs`, a `collection`, or a `project` with an optional `folder`.
 - `inspect_media` with `cuts: true` on a long clip shows where the picture jumps, which on glasses is usually a head turn. The steady stretches between are the usable ones.
 
 Cut around a smeared or very dark stretch unless that moment is the point.
@@ -61,7 +61,7 @@ Order clips by the story, not by the time of day. Three common shapes:
 - **A cook or a make:** the parts laid out, the moments where the thing changes, the finished thing turned in the hands.
 - **A walk or a visit:** the entrance, one detail up close, the thing bought, eaten or found, a hyperlapse between places if there is one.
 
-Trim the first and last second of every clip: that is the wearer reaching for the temple or turning toward the subject. Use `addClip` with a `source` span that starts a second in and ends a second early, or `trimClip` both edges. A clip that swings in the middle becomes two selects.
+Check both ends for a tap or head turn. Trim only the affected span, often about a second, using `source` or `trimClip`. A swing in the middle can leave two usable spans.
 
 ## The frame
 
@@ -105,5 +105,5 @@ A last pass over the whole video is in `skill-finish`.
 
 - The video at 9:16 unless another shape is named, the world audible under any music, captions below the hands where the user wants them.
 - With it: the check's result and whether frames were drawn.
-- In the app, with the result's app_url as the link the user opens; `render_timeline` makes a file for use elsewhere.
+- Share the preview's `app_url`. A collection can hold the exported file from `render_timeline`.
 - Also possible: a mini vlog from several days, a voiceover, one look across the day's clips, a square or wide version, music or ambience, a place card, a sped-up walk.

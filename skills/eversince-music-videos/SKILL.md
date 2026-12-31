@@ -11,12 +11,13 @@ The song is the spine. Its sections decide where the video changes, its beats de
 picture cuts, and the pictures are laid onto that grid. A brief, a reference or a brand from the user
 outranks every default here.
 
-There are four common shapes, and one video can mix them:
+There are five common shapes, and one video can mix them:
 
 - **Performance:** the artist singing or playing to the song, filmed over several takes. Most real music videos are built on this.
 - **Montage:** photos or clips cut to a song.
 - **Lyric video:** the words are what people watch.
 - **Type only:** moving words and graphics, with no photos or footage.
+- **Recap:** an event, a launch or a trip cut to a track, with a few lines people said (a highlight or sizzle reel).
 
 ## The plan: a performance video
 
@@ -89,6 +90,14 @@ The artist mimes or sings along to the song playing on set, so each take's camer
 ## Type only
 
 With no pictures, the video is typography and graphics: one idea per section, words changing on the beats, one standout move per section, beat times written into each graphic. The background is a solid clip on the lowest track (`edit_timeline` addClip with clip: {id, type: "solid", color}) or a full-frame `compose_motion` graphic. The words are `compose_motion` graphics or text clips. Motion craft is in `skill-motion-graphics`.
+
+## A recap or highlight reel
+
+An event recap or sizzle reel follows the track's energy in an arc: establishing shots of about 2 to 4 seconds while the music builds, quicker cuts of about 0.7 to 2 seconds on the peak, cut on movement, then easing back out to a closing image as the music resolves. Mix wide, medium and detail shots so no two cuts in a row look alike, and leave out shaky starts, focus hunts and two angles of the same moment.
+
+- **Soundbites:** where people spoke on camera, one to four lines that stand alone and say what the event was about, each about 3 to 10 seconds, found in the words (`transcribe_media`). `duck_music` dips the track under them and brings it back after.
+- **Natural sound:** applause, laughter, a crowd, a glass, tucked under the music at low volume (`edit_timeline` updateClip volume), where it makes the moment feel real; wind and handling noise stay muted.
+- **Titles:** an opening title or an end card only when the user wants one.
 
 ## The ending
 

@@ -9,6 +9,8 @@ This is Eversince's own skill. When Eversince is connected, `manage_skills` with
 
 This skill reads how a user already edits, from their own finished videos, writes it down as a style, and cuts new footage the same way. It is what a creator does when they hire an editor: a guide with the rules they hold to, and reference videos to match.
 
+When returning to a familiar format, look for its existing style guide with `search_library` and read it with `read_document`. Use it as the starting point.
+
 ## The plan
 
 1. Agree which videos: three to five finished videos of one format that the user thinks are their best, or the ones that did best
@@ -26,7 +28,7 @@ A creator who posts talking-head shorts, screen walkthroughs and polished ads ed
 
 - **An Eversince timeline** is the best source: `get_timeline` returns the exact values (the caption template and its style, zoom and position keyframes, transitions, each track's volume, the grade), so nothing is estimated.
 - **An item in the library**: `search_library`, or `get_items` by ref.
-- **A posted video**: `pull_posts` {source, account: the post's link} then `keep_posts` (credits, a fraction of one per page). A YouTube post comes without its video: `pull_posts` transcript_of gives its words, and its pace, captions and look are read once the user adds the video file itself.
+- **A posted video**: `research_posts` {source, account: the post's link} then `keep_posts` (credits, a fraction of one per page). A YouTube post comes without its video: `research_posts` transcript_of gives its words, and its pace, captions and look are read once the user adds the video file itself.
 - **Media elsewhere**: `import_media`.
 
 ## Reading a video
@@ -64,7 +66,7 @@ Saved only where the user wants it kept:
 
 ## Cutting new footage to it
 
-The edit runs as its kind of video runs (`skill-video-editing`, `skill-short-form-videos`, `skill-clipping` and the rest), with the style's values in place of their defaults. The style wins wherever the two differ; the footage still decides what the story is.
+The edit runs as its kind of video runs (`skill-raw-to-final-cut`, `skill-short-form-videos`, `skill-clipping` and the rest), with the style's values in place of their defaults. The style wins wherever the two differ; the footage still decides what the story is.
 
 ## Comparing
 
@@ -74,4 +76,4 @@ Draw frames of the new cut (`inspect_timeline`) and of one of the user's videos 
 - **Captions and text**: the same size against the frame, position, case and highlight.
 - **Look**: `inspect_color` on the new cut with a frame of their video as `reference` returns the gap on the grade fields.
 
-Fix one kind of thing per pass, timing first. The user's eye is the last check: what they correct after watching the first cut goes into the written style, so the next cut needs fewer notes.
+Fix one kind of thing per pass, timing first. The user's eye is the last check. "Let this moment breathe" applies to this cut. "Give my interviews more room between answers from now on" belongs in the style guide. For a lasting change, read the existing guide and update it with `save_document`, its `ref`, the returned revision as `if_revision` and the full revised text.

@@ -24,16 +24,16 @@ The takes exist as items; hook, script and beats are chosen from what was said.
 5. `captions` generate {timeline_id: from step 2, template: "Social"} unless the user says no captions; `duck_music` {timeline_id, ref: the track} where they asked for music
 6. `level_audio` {timeline_id: from step 2}: the voice to delivery level
 7. `check_timeline` {timeline_id: from step 2}
-8. `publish_preview` {timeline_id: from step 2}: returns the preview the ad already has, its app_url the link to hand over; `render_timeline` {timeline_id, idempotency_key} for the file an ad platform takes
+8. `publish_preview` {timeline_id: from step 2}: publishes its preview, its app_url the link to hand over; `render_timeline` {timeline_id, idempotency_key} for the file an ad platform takes
 
 ### Generated, with no footage
 
-The cost of the takes is said first (`estimate_cost`). The creator is made once as a still, then `generate_video` {type: "image-to-video", source_refs: [the creator still], prompt: each beat's line and action in the model's own form, settings: {duration, aspect_ratio 9:16}, idempotency_key} per beat, `get_jobs` for the items, which then go into step 2 as the clips with steps 4 to 8 the same.
+Images, video and sound are generated externally (Fal and Replicate recommended). A link from `manage_destination_links` delivers to the library, a project or folder, a manual collection or a timeline's media. The cost of the takes is said first. The creator is made once as a still, then each beat is generated from it on a video model (image-to-video, the creator still as the start frame, the beat's line and action in the model's own form, 9:16). Retrieve the takes in order with `manage_destination_links` using `action: "get"`, `link` and `request_ids`. Use them in step 2, then follow steps 4 to 8.
 
 ## What the job needs
 
-- Whether footage exists. It decides the branch: cut real takes (a creator's raw takes, a customer's clip); with no footage, generate the ad (credits), build it from stock, or wait for takes. Generated is as common and as good when done well. With a real creator, the person, room and register are given; the work is finding the line that already works in the takes. The shot plan and model notes below are for the generated branch only.
-- The product, who buys it and the words they use: reviews, comments, what the user knows. You can offer to read what competitors run in the ad libraries (`pull_posts`, credits). In a generated shot, the product goes in as a reference image in `reference_refs` where the model takes one, or as its own B-roll still over the line that names it.
+- Whether footage exists. It decides the branch: cut real takes (a creator's raw takes, a customer's clip); with no footage, generate the ad (the provider charges), build it from stock, or wait for takes. Generated is as common and as good when done well. With a real creator, the person, room and register are given; the work is finding the line that already works in the takes. The shot plan and model notes below are for the generated branch only.
+- The product, who buys it and the words they use: reviews, comments, what the user knows. You can offer to read what competitors run in the ad libraries (`research_posts`, credits). In a generated shot, the product goes in as a reference image where the model takes one, or as its own B-roll still over the line that names it.
 - Two facts before the first decision: the outcome a buyer gets, as something that changes in their day, and the objection that stops them believing it.
 
 ## The angle
@@ -75,14 +75,14 @@ Write speech, not copy read aloud: contractions, an unfinished thought, a senten
 
 ## Shot plan, generated branch
 
-One generation per beat, each holding one line or one action: what is on screen, what is spoken, how long. A single unbroken take often reads more authentic than a cut sequence, and some models hold a long multi-shot better than a chain of short ones. `list_models` says what a model does well and whether it takes shots as a list or in the prose.
+One generation per beat, each holding one line or one action: what is on screen, what is spoken, how long. A single unbroken take often reads more authentic than a cut sequence, and some models hold a long multi-shot better than a chain of short ones. The model's own guide says what it does well and whether it takes shots as a list or in the prose.
 
 Keep lettering out of the picture. Baked-in text cannot be retimed, restyled or translated, and a hook has to read against a moving frame, so add anything that must read in the edit. Use phone camera language: handheld, arm's length, slightly low and off-center, the small drift of a hand. No gimbal, no rack focus, no move that needed equipment.
 
 ## Generating it
 
-- **Lock the creator before any shot.** Make them once as a still and carry it into every shot as the start frame or in `reference_refs`, whichever the model takes (`list_models` says; some refuse the two combined). A face regenerated per shot is a different person per shot, and the room and wardrobe drift as easily as the face.
-- **The model performs the line.** Native audio is what makes a talking head read as a person: put the spoken words in the prompt the way the model's guidance asks. About 35 words fill 15 seconds at a natural pace; a line longer than its clip comes out rushed and loses lip sync. Lip sync holds best on a face toward the camera, mouth uncovered, little head movement, a simple background. Where voice and picture are separate (voice over b-roll, over the screen), `generate_audio` voiceover reads the script with a voice from `list_models` type voice. Use the same voice id for every ad that creator carries.
+- **Lock the creator before any shot.** Make them once as a still and carry it into every shot as the start frame or as a reference, whichever the model takes (some refuse the two combined). A face regenerated per shot is a different person per shot, and the room and wardrobe drift as easily as the face.
+- **The model performs the line.** Native audio is what makes a talking head read as a person: put the spoken words in the prompt the way the model's guidance asks. About 35 words fill 15 seconds at a natural pace; a line longer than its clip comes out rushed and loses lip sync. Lip sync holds best on a face toward the camera, mouth uncovered, little head movement, a simple background. Where voice and picture are separate (voice over b-roll, over the screen), a voice model reads the script and the take is brought in. Use the same voice for every ad that creator carries.
 - **What holds across models.** Quality anchors ("8k, HDR, shot by") push faces into editorial polish; realism markers do the work: skin texture, hair strands, fabric. Describing the face in words each time drifts it and can trip filters; let the still carry it. Naming an unwanted thing ("no extra fingers") often renders it; describe the wanted state. Negative prompts, unasked subtitles and unstated ethnicity behave per model, in its guidance.
 - **An ad longer than one generation:** cut it at a beat into parts, never mid-sentence, since a sentence stitched across two takes is the commonest tell. Each part's prompt repeats the creator, the room and the light word for word, with only that part's lines. Re-describing them in other words recasts the person.
 - Across a batch, vary the creator, room and shape: viewers spot the same synthetic person saying the same thing in a different order faster than they spot any single ad.

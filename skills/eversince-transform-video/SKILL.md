@@ -11,13 +11,21 @@ Real footage changed by a video model: the same take with another camera angle, 
 
 The request decides the passes: one change asked for is one generation. The method below holds for one pass or many.
 
+## Where generation runs
+
+Generate images, video and sound outside Eversince with any model. Fal and Replicate are recommended. Each uses one API key. For a library input, use the item's `url` from `get_items` if the provider can reach it.
+
+Use `manage_destination_links` with `action: "link"` for one destination. Choose a project or a folder in it, an existing manual collection or a timeline's media. Omit the destination for the library. Reuse the callback address (Fal `fal_webhook`, Replicate `webhook`). Results arrive even after the session ends. Use `action: "get"` with `link` and `request_ids` to check them in order. Other files can come in through `import_media`.
+
+Use `update_items` to keep the model, prompt, settings and sources. A collection following Generations includes items with a prompt automatically. To reuse a shot, add its ref to a collection like B-roll.
+
 ## The plan
 
 1. Read the take: `inspect_media` {ref, mode: "overview"} for its length, the room, the person and the moments that carry it, with their seconds
 2. Cut it to the stretch that changes, 4 to 30 seconds, since a pass changes the whole clip it is given
-3. Decide the change on a still first, where a try costs one image: `extract_media` {ref, mode: "frame", at_time} and `generate_image` {type: "image-to-image", source_refs: [that frame], prompt: the change, the person kept exactly as shown}
-4. The pass: `generate_video` {type: "video-to-video", model, source_refs: [the take], reference_refs: [the still from step 3 and any reference picture], prompt, settings: {omniTaskType: "edit"} on Seedance}; `estimate_cost` first; `get_jobs` returns the result
-5. Check it against the source at the same seconds (below), then place it beside the source on the timeline
+3. Decide the change on a still first, where a try costs one image: `extract_media` {ref, mode: "frame", at_time}, then the change tried on that frame with an image model (image-to-image, the person kept exactly as shown)
+4. The pass, on a video model that takes a source video: the take as the source, given by its `url` (`get_items`), the still from step 3 and any reference picture as references, and the prompt below. Use a link from `manage_destination_links` as the provider's callback. For an existing timeline, `timeline_id` sends results to its media, ready to place.
+5. Check it against the source at the same seconds (below), record what it was made from (`update_items` with `made_from: [take_ref]`), then place it beside the source on the timeline
 
 ## The source
 
@@ -27,12 +35,12 @@ The result is only as good as the take it starts from. A take that suits this: o
 
 ## The models
 
-The models whose `list_models` types include video-to-video take a source video and an instruction: today Seedance 2.5 and the Seedance 2.0 family, Kling 4.0 and 4.0 Flash, Kling 3.0 Omni and Motion Control, and Gemini Omni 1.2 Flash. `list_models` with `model` gives each one's source limits and price; the two below are covered in full. A call without `model` runs on the user's default. A change at one spot, with the rest kept, is `edit_points` on models with `supports_edit_points`.
+A video-to-video model takes a source video and an instruction: today Seedance 2.5 and the Seedance 2.0 family, Kling 4.0 and 4.0 Flash, Kling 3.0 Omni and Motion Control, and Gemini Omni 1.2 Flash. Each model's own guide gives its source limits; the two below are covered in full.
 
-- **Seedance 2.5**: `generate_video` with type video-to-video, the source in `source_refs`, and `omniTaskType: "edit"` in settings. The source runs at least 4 seconds and under 30; the result keeps its aspect ratio and its length (rounded up to a whole second), neither of which can be set. Reference images (a location, an outfit, a prop) go in `reference_refs` and are cited as @Image1, @Image2 in the order given; the source is @Video1. 720p is the safe delivery format: 1080p returns 10-bit H.265, which some players do not open. 480p costs a little under half of 720p and is available as a draft. A take of 30 seconds or more is cut into parts under 30 seconds (`cut_clips`, or trims on a timeline), each sent on its own, none under 4 seconds (a short end joins the part before it). A camera that moves somewhere the source never went, with the take as the performance only, is ingredients-to-video: the take in `reference_refs` as @Video1, with the duration and ratio set by the call.
+- **Seedance 2.5**, in its edit mode, with the take as the source video. The source runs at least 4 seconds and under 30; the result keeps its aspect ratio and its length (rounded up to a whole second), neither of which can be set. Reference images (a location, an outfit, a prop) are cited as @Image1, @Image2 in the order given; the source is @Video1. 720p is the safe delivery format: 1080p returns 10-bit H.265, which some players do not open. 480p is available as a cheaper draft. A take of 30 seconds or more is cut into parts under 30 seconds (`cut_clips`, or trims on a timeline), each sent on its own, none under 4 seconds (a short end joins the part before it). A camera that moves somewhere the source never went, with the take as the performance only, is a generation from references: the take given as a reference video, @Video1, with the duration and ratio set by the call.
 - **Kling 4.0**: video-to-video edits the source by instruction, cited as @Video1, with reference images as @Image1 and on. The source runs at least 3 seconds and under 30, and is at least 700 px on each side; the result runs the source's length; up to 4 reference videos ride with it as @Video2 and on, 30 seconds together with the source; sound is generated on every result. Video input is charged on its own length as well as the result's.
 
-`list_models` has each model's current limits and `estimate_cost` the price of a pass before it runs.
+Each model's own guide has its current limits, and a pass is priced before it runs.
 
 ## Changes per pass
 
@@ -68,15 +76,15 @@ A timed camera move is anchored twice, by the words and by the second ("on the l
 An example, for its level of detail rather than its content (a take of a woman explaining a recipe at a kitchen counter, its light moved from midday to evening):
 
 "Edit @Video1: the same take, the light changed from midday to early evening. Everything else stays exactly as in @Video1.
-THE ORIGINAL: 12.0 s, 300 frames, 25 fps, 1920×1080, one static shot at chest height, about 35 mm, centered. Maya, short dark hair, round glasses, a green linen apron over a white T-shirt, stands behind a pale wood counter talking to camera. Foreground: a bowl of lemons, camera left. Behind her: open white shelves with jars, a window camera right.
+THE ORIGINAL: 12.0 s, 300 frames, 25 fps, 1920×1080, one static shot at chest height, about 35 mm, centered. Elena, short dark hair, round glasses, a green linen apron over a white T-shirt, stands behind a pale wood counter talking to camera. Foreground: a bowl of lemons, camera left. Behind her: open white shelves with jars, a window camera right.
 THE CHANGE: the window light becomes low early-evening sun from camera right, 3200K, warm, raking across the counter; long soft shadows fall to camera left; a pendant lamp above the counter, already in frame, glows at 2700K; the room beyond the window darkens to dusk blue. Her face keeps a soft warm key from camera right.
-RULE 0: @Video1 drives Maya frame by frame for all 300 frames: hands, fingers, head, face and lips in the same place at the same second, in sync with the original speech. Nothing added, smoothed or re-timed. The same face, not retouched.
+RULE 0: @Video1 drives Elena frame by frame for all 300 frames: hands, fingers, head, face and lips in the same place at the same second, in sync with the original speech. Nothing added, smoothed or re-timed. The same face, not retouched.
 KEY MOMENT: 6.4 to 7.6 s, her right hand lifts a lemon from the bowl, turns it once toward the camera and puts it back; the same hand, the same turn, the same timing.
-HOLD: Maya, the counter, the lemons and the shelves exactly as in @Video1; 12.0 s; the camera does not move."
+HOLD: Elena, the counter, the lemons and the shelves exactly as in @Video1; 12.0 s; the camera does not move."
 
 Writing the prompt from a few lines of intent is a job for the agent itself: the change described briefly, then expanded into the blocks above with the source's real numbers. Iterating changes only the named thing and keeps the rest of the prompt word for word; rewriting the whole prompt loses what already worked.
 
-When the look of the change is uncertain, the first frame transformed as an image (`generate_image` image-to-image from a still of the take, `extract_media`) settles it for a fraction of a video's price before the pass runs.
+When the look of the change is uncertain, the first frame transformed as an image (a still of the take from `extract_media`, changed by an image model) settles it for a fraction of a video's price before the pass runs.
 
 ## Checking
 
@@ -84,4 +92,4 @@ When the look of the change is uncertain, the first frame transformed as an imag
 
 ## Putting it together
 
-Where results are cut with the source, they sit on a timeline beside it (`edit_timeline`, the source on the track below at the same seconds). A pass run on a timeline clip (`generate_video` with `timeline_id` and `clip_id`) replaces that clip when ready, so the source that stays is a copy of it on its own track, or the pass runs from the library item rather than the clip. The real take is the anchor: the edit cuts between the original and the transformed versions on the same frame, since the performance matches, and back to the original wherever a result drifted. The sound stays the source's; a transformed pass's own sound is muted unless the change was meant to make new sound.
+Where results are cut with the source, they sit on a timeline beside it (`edit_timeline`, the source on the track below at the same seconds). A destination link for the timeline puts each result in its media, ready to place. The real take is the anchor: the edit cuts between the original and the transformed versions on the same frame, since the performance matches, and back to the original wherever a result drifted. The sound stays the source's; a transformed pass's own sound is muted unless the change was meant to make new sound.

@@ -1,66 +1,75 @@
 ---
 name: eversince-searching-your-backlog
-description: "The user's past content wherever it lives (their channels, Drive, a computer) brought in with them, then searched."
+description: "Find moments in past work, search recordings and transcripts, and save useful selections for future edits."
 metadata:
   publisher: eversince
 ---
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-searching-your-backlog"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-A backlog is the user's past content, wherever it lives: their YouTube channel, their TikTok or Instagram, a Google Drive or Dropbox, folders on their computer, or the workspace's own library. To search it, first bring it in with the user so it can be searched by what is said and shown, then find what they are after. A brief, a reference or a brand the user gives outranks every default here.
+Start with what the user wants to find. A line they remember, a set of shots for the next edit and every mention of a subject across a channel call for different searches. The user's brief, references and brand take precedence.
 
 ## The plan
 
-1. The channel, the range and the purpose agreed with the user; search_library for what is already in
-2. pull_posts {source: "youtube", account: the channel, order: "latest"} and its cursor, page by page back to the date set
-3. The count and the cost known (the pages and one transcript a video)
-4. pull_posts {transcript_of: each video's link}
-5. save_document per video {name: its title, new_project: "<channel> backlog", folder: "Transcripts", content: its link, date and timed transcript}; save_document {name: "<channel> backlog", project, content: what was read and up to when}
-6. search_library {project, query} for what the user is after; read_document on each match for the moment and its time
-7. save_document {name: "<subject> moments", project, content: each moment with its video, date, line and time}
-8. The answer: what was found, and what can be made from it
+1. Check what is already available. Use `get_workspace_overview` for recent work, projects and collections, then `search_library` to find the items. Follow the user's existing organization.
+2. Search the relevant material where it is. If the source is missing, bring in the smallest set likely to answer the request. Ask when the choice of source or date range would change the answer.
+3. Check each promising match in context. Give the user the source and exact time. If the search is incomplete, say what remains to be covered.
+4. Keep useful selections and decisions where the next edit can use them. Leave the original items in place.
 
 ## Bringing it in
 
-Agree with the user where the backlog lives, which part of it (a channel, a date range, a folder, a series) and what it is for. Start with the smallest slice that answers the need (one channel read by its transcripts, one folder, the last year) and search it at once; bring in more when the user asks. Check what is already in the workspace first (`search_library`, `get_workspace_overview` for its projects). When the backlog is the library itself, nothing comes in; the work is making it searchable: `get_items` says which reads each item is missing and `prepare_media` starts them (transcript, search_index), twenty items a call. Leave the user's items in their projects unless they ask for a move. Each other place has its own way in:
+For files already in the library, `get_items` shows what has been processed. Use `prepare_media` for any missing transcript or search index the task needs, up to 20 items per call. For material elsewhere, use the route that fits the source.
 
-- **Files on the computer**, including a Google Drive or Dropbox folder synced there by its own desktop app: `import_media` local with the paths and `cloud_copy: false`, through the Eversince desktop app. The files are read where they sit and stay on the computer: no cloud copy, no cloud storage, and transcribing and indexing run there, at any size. A file goes up only when something made from it needs the cloud. Such a backlog is searched by what is shown and said through the desktop app on that computer; an agent in the cloud finds only what has a cloud copy. If the user wants it searchable from other devices or agents, offer a cloud copy (the default `cloud_copy`).
-- **TikTok and Instagram**: list the user's posts with `pull_posts` (account, order latest) a page at a time, with `cursor` for the page before, back to the date the user set. Bring in the posts wanted with `keep_posts` (20 items a call, within two days of the pull, a TikTok video within hours); their videos land in the library.
-- **YouTube**: list the channel with `pull_posts` (source youtube, the channel as account), a page at a time back to the date set. Its videos cannot be brought in from a link, but their words can: `transcript_of` on each video's link reads its transcript (a page each), enough to search the whole channel by what was said. Videos to cut from come in as files the user downloads from YouTube Studio and adds.
-- **A public Google Drive or Dropbox file link**: `import_media` url. A private file or a whole folder comes in through the desktop app or as files the user adds (`import_media` link opens a page they drop files onto, from a phone too).
+- **Files on the computer**, including a Google Drive or Dropbox folder synced there by its own desktop app: `import_media` local through the Eversince desktop app, with directory for a whole folder in one call (a job that skips what is already in the library, so running it again brings in only what is new) or the paths for single files. Either is read where it sits, and transcribing and indexing run there, at any size. Cloud copies follow the workspace's sync setting, on by default, while the storage has room; with them the backlog is searchable from other devices and agents. A large backlog can fill the storage: `cloud_copy: false` skips automatic sync for the import, and it is searched by what is shown and said through the desktop app.
+- **TikTok and Instagram**: list the user's posts with `research_posts` (account, order latest) a page at a time, with `cursor` for the page before, back to the date the user set. Bring in the posts wanted with `keep_posts` (up to 20 images and videos per call, within two days of the pull, a TikTok video within hours); their videos land in the library.
+- **YouTube**: list the channel with `research_posts` (source youtube, the channel as account), a page at a time back to the date set. Its videos cannot be brought in from a link, but their words can: `transcript_of` on each video's link reads its transcript (a page each), enough to search the whole channel by what was said. Videos to cut from come in as files the user downloads from YouTube Studio and adds.
+- **A public Google Drive or Dropbox file link**: `import_media` url. A private file or folder comes in through the desktop app (directory) or as files the user adds (`import_media` link opens a page they drop files onto, from a phone too).
 
 Know the cost before anything runs: the pages listed, the transcripts read, the hours of video to transcribe and index (cloud processing), with `estimate_cost` where it applies. A large backlog can run in parts.
 
-## Keeping it together
+## What is worth keeping?
 
-Give a backlog one project (`new_project` "<source> backlog") whose description names the source and range. Keep one document in it (`save_document`, "<source> backlog") saying what came in, from where and up to which date, so a later session knows what is there. A video read without its file (a YouTube video) gets its own document in the project with its title, link, date and timed transcript, so its words are searchable in the library (a document holds up to 200k bytes, about two hours of English speech; Hebrew, Arabic and other scripts take two bytes a letter, so about half that). When the backlog is brought in again later (every month), add only what is new since that date.
+- **One moment.** If the user asks where a guest said something, a link to the recording and the exact time may be all they need.
+- **A selection of files.** If you find twelve useful shots of the factory across several shoots, you can add the original items to a collection with `manage_collections` add. Two might go into today's edit. The rest are ready for the next one.
+- **A selection of moments.** A collection holds whole items. If the twelve shots are passages inside long recordings, save a list with `save_document`. Give each passage its source, date when known, start and end times, and a line about what happens there. Link to the moment when possible.
+- **Ongoing work.** Keep the shortlist with the production it serves. Reuse its project or start one if the work needs a place to continue. A linked folder that keeps importing new files needs one project. A search can span the library regardless of how the files are organized.
 
 ## Searching it
 
-- By what is said and shown inside the items: `search_footage` with the backlog's `project` returns the best matching moments with their spans; a duplicate, or a cleaned copy and its original, fold into one hit with `also_in`. Items not yet indexed are named; `search_footage` with their refs and no query indexes them, returns job ids for `get_jobs`, and also makes them findable by meaning and by look in `search_library` for a small credit cost. Where the spoken group says indexing could not be queued, the words are read with `transcribe_media` lines (below) instead.
-- For an exhaustive ask ("every time X is said"), read instead of searching: `transcribe_media` with `refs` and `format: "lines"` over each item. A search returns the best matches, not all of them.
-- By words across the transcripts kept in documents: `search_library` with the project.
-- Read each match in its surrounding lines before keeping it (`transcribe_media` with `refs`, `window` over the span); a word is not always a moment about the subject. A spoken match can cover a long stretch (one test returned 26 seconds for one point), so narrow it to the exact lines before cutting.
+Use `search_footage` with a query for what is said or shown. To narrow the search, choose a collection, a project with an optional folder, or specific item refs. A query with `index: false` checks what is indexed already. Check the coverage before drawing a conclusion. When the request needs more material, account for indexing costs where applicable, follow any jobs with `get_jobs` and search again.
 
-The user decides what to look for: one moment they remember; every moment on a subject; the strongest moments for highlights (`skill-clipping`); what can be made again for today (`skill-content-repurposing`); one cut of a subject across years (a supercut, below). Keep the moments found in a document in the project, each with its source, date, a line on what is said, and the item linked with its time, or a YouTube link carrying the time (`&t=` seconds) so it opens at the moment. The user can jump to them and a later session can build on the list. Anything made from them shows in the app.
+Matches give times in the original recording. Check the surrounding footage with `inspect_media` or read the surrounding lines with `transcribe_media` using `refs` and `window`. Narrow the span to the actual quote or shot. Check `also_in` for other copies of a match.
+
+For "every time we mentioned this", ranked matches are a starting point. Read the transcripts of all recordings in scope with `transcribe_media` using `refs` and `format: "lines"`. Continue from `next_start` for long transcripts. For saved transcript documents, list all documents in scope and read each with `read_document`, following `next_cursor`. Account for missing or partial transcripts.
+
+## Example: searching a YouTube channel
+
+For a question about what the user said on their channel last year, first check for recordings or transcripts already in the workspace. For the missing period:
+
+1. Use `research_posts` with `source: "youtube"`, the channel as `account` and `order: "latest"`. Follow `next_cursor` as `cursor` back to the start of the period. Count the pages and transcript requests when estimating credits.
+2. Use `research_posts` with `transcript_of` set to each relevant video link. Record gaps where captions are missing or `cut_at` indicates a partial transcript.
+3. If the user will return to the archive, save each timed transcript with its title, date and link in a document. Use the existing project or collection where appropriate. Each document holds up to 200,000 bytes. Split longer transcripts at a timed line and keep the source link in each part.
+4. Find saved transcripts with `search_library` using `type: "document"` and a query. Read the matching passages with `read_document`. Link to the video at the time of each quote. Editing the footage requires the source files.
+
+For a recurring import, keep a short record of the source, dates covered and gaps. On the next pass, check for new material and revisit the gaps. Read the record before updating it with `save_document` using its `ref` and `if_revision`.
 
 ## Choosing what to bring back
 
-When the user wants to reuse rather than find one thing:
+Before reusing material, check what you already know about the strongest matches. Use the recording's reference from `search_footage` with `get_items` to read its description, fields and status. When relevant, check previous feedback with `get_comments` and the project brief with `read_document`.
+
+Consider why a shot was previously left out. A recording that quotes an outdated price may still work as silent B-roll. A shot withheld from a teaser to save the reveal may be exactly what you need for the launch video.
 
 - **What people usually want back**: a line they said that makes a clip or a quote card; B-roll found by place, mood or action ("the city at night", "hands typing"), which newsrooms search by meaning rather than by file name; a proof point (a number, a result, a customer's words) for a new video or post.
 
-- **Start from what worked**: the posts with the most views, and also those with the most comments, saves and shares; a lively discussion on modest reach often holds the better idea. `pull_posts` returns each post's numbers; an account connected in Eversince reads its own free (`read_social_results` posts).
+- **Start from what worked**: the posts with the most views, and also those with the most comments, saves and shares; a lively discussion on modest reach often holds the better idea. `research_posts` returns each post's numbers; an account connected in Eversince reads its own free (`read_social_results` posts).
 - **Evergreen first**: tutorials, demos, explanations and interviews age best. The test is whether the point still helps someone who never saw the original.
 - **Natural breakpoints**: a long video with several topics, or a clear turn, gives stand-alone moments of 30 to 60 seconds for short-form (`skill-clipping`).
 - **Check before reposting**: facts, prices, names and product screens may be out of date; update them or add a line that dates it.
 
 ## A supercut
 
-Every moment on one subject, cut together. Find the moments as above, read each in its surrounding lines, then place them on one timeline in the order that builds the point (`manage_timelines` create with `clips`, each {ref, source: [start, end]}). Mark each with its recording and date (addMarker kind note). From the assembly on, edit it as any video (`skill-video-editing`).
+Every moment on one subject, cut together. Find the moments as above, read each in its surrounding lines, then place them on one timeline in the order that builds the point (`manage_timelines` create with `clips`, each {ref, source: [start, end]}). Mark each with its recording and date (addMarker kind note). From the assembly on, edit it as any video (`skill-raw-to-final-cut`).
 
 ## Handover
 
-- The backlog in the workspace as agreed, in its project, with the document saying what came from where and up to when.
-- What was searched for, found and listed, and what can be made from it.
-- Also possible: the rest of the backlog brought in, the backlog swept again each month for what is new, highlights or a supercut from the moments found, repurposed posts from the strongest.
+Lead with the answer and link to the strongest matches at their source times. If you saved a selection, link to it. For an archive import or an exhaustive search, summarize what you covered and identify gaps so the next session can pick up there.

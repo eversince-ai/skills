@@ -1,32 +1,42 @@
 ---
-name: eversince-ai-influencer
+name: eversince-consistent-characters
 description: "An AI person or character made once, face and voice, and kept identical in every scene: the reference set, generating from it, posting it."
 metadata:
   publisher: eversince
 ---
 
-This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-ai-influencer"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
+This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-consistent-characters"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
 A consistent character is a person or designed figure who looks the same in every generation. References hold identity; descriptions do not. A character who exists only as words in prompts becomes a different person each time. The work is building the reference set and generating from it. Shot design is `skill-ai-filmmaking`; a drawn or rendered world is `skill-ai-animation`. Build a character on a real person's likeness only from photos that person supplied for it; otherwise invent the character. A brief, reference or brand from the user outranks every default here.
 
+## Where generation runs
+
+Generate images, video and sound outside Eversince with any model. Fal and Replicate are recommended. Each uses one API key. For a library input, use the item's `url` from `get_items` if the provider can reach it.
+
+Use `manage_destination_links` with `action: "link"` for one destination. Choose a project or a folder in it, an existing manual collection or a timeline's media. Omit the destination for the library. Reuse the callback address (Fal `fal_webhook`, Replicate `webhook`). Results arrive even after the session ends. Use `action: "get"` with `link` and `request_ids` to check them in order. Other files can come in through `import_media`.
+
+Use `update_items` to keep the model, prompt, settings and sources. A collection following Generations includes items with a prompt automatically. To reuse a shot, add its ref to a collection like B-roll.
+
 ## The plan
 
-1. list_models {type: "image"} → the short list, each model's types and price; list_models {model: the one for the set} → its full entry: image-to-image and ingredients-to-image among its types, its guidance on holding a person across references
-2. generate_image {type: "text-to-image", model: from step 1, prompt: the written character with realism markers, the register's camera language} → job; get_jobs → the canonical
-3. generate_image {type: "image-to-image", model: from step 1, source_refs: [from step 2], prompt: one grid of the angles, expressions and distances the jobs need, in the same style} → job; get_jobs → the sheet
-4. inspect_media {refs: [from step 2, from step 3]} → the sheet checked against the canonical
-5. generate_image {type: "ingredients-to-image", model: from step 1, reference_refs: [from step 2, from step 3], prompt: the scene, the character named, the action} → job per scene; get_jobs {ids} → the scene images
-6. generate_video {type: "image-to-video", source_refs: [a scene from step 5], reference_refs: [from step 2], prompt: the action} → job per shot; get_jobs {ids} → the shots
+1. Reuse approved images and character sheets. Make only what's missing. Choose one image model that edits from a source and accepts several references. Check its guide for character consistency.
+2. Get the callback with `manage_destination_links` and `action: "link"`. Use `project` or an existing manual `collection` when it fits the whole batch. Omit the destination for the library.
+3. For a new canonical image, use text-to-image with the character description, realism markers and camera language.
+4. For a new sheet, use the canonical image (`url` from `get_items`). Show the angles, expressions and distances the job needs in one grid in the same style.
+5. inspect_media {refs: [the canonical, the sheet]} → the sheet checked against the canonical
+6. Each scene: the canonical and the sheet as references, with the scene, the character named and the action as the prompt
+7. Each shot: image-to-video from a scene of step 6, the canonical as a reference where the video model takes one
+8. With `update_items`, record each result's `name`, `made_with`, `prompt` and `made_from`. Include the actual inputs, such as the canonical image and sheet for a scene, then that scene for a shot.
 
-A speaking scene, on a model whose entry has `max_characters`:
-7. search_library {query: "voice <name>"} → a voice already kept for the character, which is the voice_ref; then step 10
-8. otherwise the voice recording: generate_audio {kind: "voiceover", voice_id: the character's, text: three or four natural sentences} → an audio item (or the user's own recording, or the first generated video of the character the user accepted)
-9. update_items {updates: [{ref: from step 8, name: "<name> · voice", add_tags: ["<name>"]}]}; organize_items group with the set
-10. generate_video {type: "ingredients-to-video", model: that model, characters: [{image_refs: [from step 2, from step 3], voice_ref: from step 7 or 8}], prompt: the scene, @Element1, and the line in quotation marks} → job; get_jobs → the generated video. Every later generated video of the character passes the same voice_ref
+A speaking scene, on a video model that takes a voice reference for a character:
+9. search_library {query: "voice <name>"} → the voice recording already kept for the character; then step 12
+10. otherwise the voice recording: three or four natural sentences from a voice model in the character's voice, brought in → an audio item (or the user's own recording, or the first generated video of the character the user accepted)
+11. update_items {updates: [{ref: from step 10, name: "<name> · voice", add_tags: ["<name>"]}]}; organize_items group with the set
+12. The scene on that model: the canonical and the sheet as the character's look, the voice recording as its voice (by its url), and the line in quotation marks after the character's tag. Every later video of the character passes the same recording
 
 ## What the job starts from
 
-The jobs the character will do (talk to camera, appear in scenes, front a brand, mascot a product) decide what coverage the set needs. Decide photoreal or designed; they are built differently. Check what exists: approved photos, an earlier character, a style the brand owns. `list_models` with `model: "<id>"` shows the chosen model's reference modes, multi-character tags and voice behavior.
+The jobs the character will do (talk to camera, appear in scenes, front a brand, mascot a product) decide what coverage the set needs. Decide photoreal or designed; they are built differently. Check what exists: approved photos, an earlier character, a style the brand owns. The chosen model's guide gives its reference modes, multi-character tags and voice behavior.
 
 ## What makes an AI influencer work
 
@@ -42,7 +52,7 @@ Write the character before generating anything: age, where they live, what their
 
 ## A brought face
 
-Don't invent a real person (approved photos of a founder, a hired actor). Choose the canonical from what exists: the frontal, evenly lit frame showing how the person looks now. Supplied photos disagree (haircut, weight, light), so pick one appearance as canon. Regenerate a canonical from the best photo only when no supplied frame is usable. If the person's own footage exists, a model that drives a character image with a real performance video is the shortest path to motion; `list_models` says which take one. The likeness holds best from a recent, sharp, unfiltered, unretouched frame with the whole face visible and the eyes open, and in shots with the face toward the camera, slow motion and framing medium close or closer. The body holds with a full-body photo beside the face. Words that change a body or an age (younger, slimmer) pull the result away from the likeness. Use only the person's own likeness and voice, or ones they have permission for.
+Don't invent a real person (approved photos of a founder, a hired actor). Choose the canonical from what exists: the frontal, evenly lit frame showing how the person looks now. Supplied photos disagree (haircut, weight, light), so pick one appearance as canon. Regenerate a canonical from the best photo only when no supplied frame is usable. If the person's own footage exists, a model that drives a character image with a real performance video is the shortest path to motion. The likeness holds best from a recent, sharp, unfiltered, unretouched frame with the whole face visible and the eyes open, and in shots with the face toward the camera, slow motion and framing medium close or closer. The body holds with a full-body photo beside the face. Words that change a body or an age (younger, slimmer) pull the result away from the likeness. Use only the person's own likeness and voice, or ones they have permission for.
 
 ## Making a photoreal character real
 
@@ -56,15 +66,15 @@ Pick one of two registers from the jobs. Casual, phone-shot: everyday phone cont
 ## The reference set
 
 - Start with the canonical: one portrait, the character at their most themselves. Generate every other member of the set from it, passed as the reference, so the set holds one identity instead of drifting. The canonical alone can carry a character through a single video.
-- Make coverage as a sheet, not single rolls. Consistency holds better inside one generation than across many, so generate the angles, expressions and distances the jobs need as one grid with the canonical as reference (`list_models` says how a model wants a grid prompted and sized). Keep the sheet whole as one item and pass it beside the canonical where a generation needs it: the sheet anchors the variety, the canonical carries the fidelity. Don't cut out a cell to stand alone; generate a needed look at full size from the canonical with the sheet as second reference.
+- Make coverage as a sheet, not single rolls. Consistency holds better inside one generation than across many, so generate the angles, expressions and distances the jobs need as one grid with the canonical as reference (the model's guide says how it wants a grid prompted and sized). Keep the sheet whole as one item and pass it beside the canonical where a generation needs it: the sheet anchors the variety, the canonical carries the fidelity. Don't cut out a cell to stand alone; generate a needed look at full size from the canonical with the sheet as second reference.
 - Check every sheet and variant against the canonical before it joins the set. One drifted member poisons everything generated from it.
-- Why references: in a 2026 test with fixed seeds, one reference photo held the face far better than the prompt alone (a median match of 0.78 against 0.53). Training a custom model on the character holds longest, from 15 to 30 images, but that is not available here; references are the method.
+- Why references: in a 2026 test with fixed seeds, one reference photo held the face far better than the prompt alone (a median match of 0.78 against 0.53). Training a custom model on the character holds longest, from 15 to 30 images, where a provider offers it; references are the method.
 - For video, a sheet reads best on a plain mid-gray background with even soft light and no props: full body from the front and the back plus a head-and-shoulders close-up, so the model separates the person from any place. Crop a close-up from it (`extract_media` crop) as the face's one source and pass it where the face matters most. For a creature or a face that talks, two close-ups, mouth open and closed, keep the mouth from glitching.
 - Two characters of very different size in one shot hold their scale from one image showing them together at the right proportion: a composite made from both sheets with image-to-image, passed as a size reference. The prompt states the count ("exactly one rider, one dragon") and that neither is enlarged.
 - When the jobs repeat a place, the world is part of the identity: give their room, desk or kitchen references too. Rooms drift as visibly as faces.
 - A designed character (a mascot, a drawn figure) holds identity by geometry and style: simple strong shapes, with the family, line, palette and proportions stated once and carried in every reference. Its canonical is a turnaround (front, side and three-quarter) generated as one image so the views agree.
 
-Size the set to the jobs named; `estimate_cost` quotes it. A canonical plus one sheet covers most single videos. Add world references and extra variants when a job needs them.
+Size the set to the jobs named, and price it before it runs. A canonical plus one sheet covers most single videos. Add world references and extra variants when a job needs them.
 
 ## Holding identity in use
 
@@ -88,32 +98,30 @@ Characters stay apart best with a sheet each; one image holding both is the main
 
 ## The order across tools
 
-Make the canonical, the sheet and the variants on one image model, chosen once from `list_models` type image unless the user names one. Its types include image-to-image and ingredients-to-image, so the sheet and every scene can take the canonical, and its entry describes holding a person across references and edits. Bring in a second model only when the first declines or drifts; each model draws the same reference a little differently. A video model's entry says whether it takes `reference_refs` beside a start frame or the start frame alone. Make one canonical with `generate_image` and check it; make another only if the first misses the written person. Make the sheet and each variant as image-to-image generations from the canonical. Every use of the character passes the canonical (and the sheet where the shot needs its range) in `reference_refs`, or as `source_refs` on models that take a start frame only. A speaking character follows the next section. Each generation is a job; `get_jobs` returns the item. Fix drift found later in the set (a missing or wrong variant), not by describing harder in a scene prompt. If a character exists only as scattered generations, choose its canonical from them, the one most like the character at their best, and build everything after from it.
+Make the canonical, the sheet and the variants on one image model, chosen once unless the user names one. It edits from a source image and takes several references, so the sheet and every scene can take the canonical, and its guide describes holding a person across references and edits. Bring in a second model only when the first declines or drifts; each model draws the same reference a little differently. A video model's guide says whether it takes references beside a start frame or the start frame alone. Make one canonical and check it; make another only if the first misses the written person. Make the sheet and each variant as image-to-image generations from the canonical. Every use of the character passes the canonical (and the sheet where the shot needs its range) as a reference, or as the start frame on models that take a start frame only. A speaking character follows the next section. Each result lands through the set's destination link. Fix drift found later in the set (a missing or wrong variant), not by describing harder in a scene prompt. If a character exists only as scattered generations, choose its canonical from them, the one most like the character at their best, and build everything after from it.
 
 ## A voice that stays
 
-Two terms here mean one thing each. A "generated video" is what `generate_video` makes. A "voice recording" is the library item the voice is learned from: an audio or video item in which one person speaks.
+A "voice recording" here is the library item a model takes the voice from: an audio or video item in which one person speaks.
 
 A video model that makes its own sound gives a speaking character a new, random voice in every generated video. A character who speaks in more than one generated video can keep one voice, as below; a character in a single scene does not need one.
 
 Two ways to keep a voice:
-- Inside the generated video, on a video model whose `list_models` entry has `max_characters`: the character speaks on screen with the lips matching the words. This is simpler when the chosen model has it, and the rest of this section covers it.
-- Under the generated video, on any other video model: make every line with `generate_audio` voiceover in one `voice_id` (`list_models` type voice), lay it under the shots on a timeline, and make the generated video silent or set it to volume 0. The lips do not match the words.
+- Inside the generated video, on a video model that takes a voice reference for a character: the character speaks on screen with the lips matching the words. This is simpler when the chosen model has it, and the rest of this section covers it.
+- Under the generated video, on any other video model: make every line on a voice model in one voice, bring it in, lay it under the shots on a timeline, and make the generated video silent or set it to volume 0. The lips do not match the words.
 
-How a kept voice works. In `generate_video`, each character in `characters` has a look and, optionally, a voice. The look is `image_refs` (the canonical first, then up to three more angles from the sheet) or `video_ref` (a video item of them). The voice is `voice_ref`: a voice recording with at least 5 seconds of one person speaking clearly. A recording longer than 25 seconds is cut to its first 25 seconds, so those seconds must be the person talking, with no music and no other voice. The first time a voice recording is used, the model learns the voice and that library item keeps it: the item is tagged `voice` and the model's id, and `get_items` shows `voice_for` with the model and the date. Every later generated video that passes the same item as `voice_ref` speaks in that voice, in this session or any later one. A different item is a different voice. The recording itself is not played; the character says the prompt's new lines in that voice.
+How a kept voice works. The model is given the character's look (the canonical first, then more angles from the sheet) and a voice recording of one person speaking clearly, with no music and no other voice. The recording itself is not played; the character says the prompt's new lines in that voice. The same recording passed on every generation is the same voice, in this session or any later one; a different recording is a different voice. The model's guide says how long a recording it takes and how a character and its line are cited in the prompt.
 
 For a character who speaks, in order:
-1. Look for a voice already kept: `search_library` with query "voice" plus the character's name. A result tagged `voice` with that name is the `voice_ref` from here on; go to step 4.
+1. Look for a voice recording already kept: `search_library` with query "voice" plus the character's name. A result with that name is the recording from here on; go to step 4.
 2. Otherwise pick the voice recording, the first option that exists:
    - the user gave a voice recording, audio or video: use that item (bring it in with `import_media` if it is not in the library);
-   - the brand or the character already has a `voice_id`: make a `generate_audio` voiceover of three or four natural sentences in that voice, which creates an audio item;
-   - neither: make the first generated video of the character with no `voice_ref`, so the model invents a voice. Make it 6 seconds or more, mostly the character talking, in a quiet place with no music. When the user is happy with how the character sounds, that generated video is the voice recording.
+   - the brand or the character already has a voice on a voice model: make three or four natural sentences in that voice and bring them in as an audio item;
+   - neither: make the first generated video of the character with no voice reference, so the model invents a voice. Make it 6 seconds or more, mostly the character talking, in a quiet place with no music. When the user is happy with how the character sounds, that generated video is the voice recording.
 3. `update_items` on the voice recording: name "<name> · voice" and `add_tags` with the character's name; then `organize_items` group puts it with the character's images. This is how step 1 finds it in a later session.
-4. Every generated video of the character passes that same item as `voice_ref`. Put the character's lines in quotation marks right after the character's tag (`@Element1`), in a language the model's entry lists.
+4. Every generated video of the character passes that same recording, by its `url`. Put the character's lines in quotation marks right after the character's tag, in a language the model speaks.
 
-Several characters: each gets its own entry in `characters`, cited in the prompt as `@Element1`, `@Element2` in the order given. Write each line after the tag of the character who says it. Each character has its own voice recording. `list_models` gives the limits (how many characters, how many with a voice, how many as video). A video-to-video edit takes characters as images only, with no voice.
-
-Cost and failure: making a voice adds a fraction of a credit, once; later generated videos that reuse it add nothing. A character given as a video item is charged as video input. If the model cannot learn from a voice recording, that generation ends refunded; a different recording fixes it.
+Several characters: each has its own look and its own voice recording, cited in the prompt in the order given. Write each line after the tag of the character who says it. The model's guide gives the limits (how many characters, how many with a voice).
 
 ## Posting an AI persona
 
@@ -130,8 +138,8 @@ The lineup test: a new generation beside the canonical, seen cold, reads as the 
 
 ## Handover
 
-- Each generation appears in the app as it is made, so the user sees the canonical, the sheet and every scene there without publishing anything.
+- Each generation appears in the app as it lands, so the user sees the canonical, the sheet and every scene there without publishing anything.
 - Name the canonical, the sheet and each variant for the character with `update_items` ("<name> · canonical", "<name> · sheet") and group them with `organize_items` group, so later work finds them.
-- Name a speaking character's voice recording "<name> · voice", tag it with their name, put it in the same group, and state it in the answer (with its `voice_id` if it came from a voiceover), so a later session passes the same `voice_ref`.
+- Name a speaking character's voice recording "<name> · voice", tag it with their name, put it in the same group, and state it in the answer (with the voice model and voice if it came from one), so a later session passes the same recording.
 - The answer names which refs make up the set, for every later generation to pass.
 - Also possible: a fixed voice, a first short scene, the character in other outfits or styles, a set of posts for social, the character talking to camera.

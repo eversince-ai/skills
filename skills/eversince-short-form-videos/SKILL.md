@@ -13,7 +13,7 @@ Nobody owes a short their attention, and the next video is one flick away. A sho
 
 1. Settle the one idea, the platform, and the material: the user's footage, stock, generation or a mix
 2. Get the script: the user's, a short one you write here (a few beats), or a longer one with `skill-hooks-and-scripts`
-3. Pick the shape and hold it for the whole video
+3. Pick the shape and hold it for the whole video; inside it, the layout can change with the beat
 4. Lay the beats on a 9:16 timeline, strongest picture first
 5. Add sound, captions and on-screen text inside the platform's safe area
 6. Run the check, then hand over the short in the app
@@ -22,7 +22,7 @@ Nobody owes a short their attention, and the next video is one flick away. A sho
 
 - What the short is about, in the user's words, and what they want it to do.
 - Who it is for and where it will be posted.
-- What footage already exists. Shorts are cut from existing material (a recording, an event, a stream) as often as they are generated. Read a long source with `transcribe_media` and look at it with `inspect_media` before writing any beats: the moments that exist decide the beats.
+- What footage already exists. Shorts are cut from existing material (a recording, an event, a stream) as often as they are generated. Read a long source with `transcribe_media` and look at it with `inspect_media` before writing any beats: the moments that exist decide the beats. Of two passages that say the same thing, the one that is alive wins: energy rising in the voice, a mistake and its fix, a result appearing on screen.
 
 ## The platforms
 
@@ -38,9 +38,9 @@ The first second decides whether the rest is seen. The picture, the first words 
 
 ## The shape
 
-Pick one and hold it. Each shape needs its own timeline.
+Pick one shape and hold it; each shape needs its own timeline. The layout inside it can change by beat (below).
 
-- **Talking head:** one person to camera. Cut the pauses, punch in where a point lands, add B-roll where a line names something concrete (`skill-talking-head`).
+- **Talking head:** one person to camera. Cut the pauses, punch in where a point lands, add B-roll where a line names something concrete (`skill-talking-head-videos`).
 - **Voice over picture:** the voice track comes first, the pictures are cut to its phrases, music sits under it.
 - **Text-led:** on-screen text carries it, one line per beat, over footage or a loop. Hold every line long enough to read. It works on mute by design.
 - **Before and after:** a split or a wipe. Keep the before brief and hold the after.
@@ -49,17 +49,29 @@ Pick one and hold it. Each shape needs its own timeline.
 - **Skit or point of view:** a scene played to one joke or one truth, with a point-of-view line at the top of the safe area. It dies past its punchline.
 - **Montage:** the cuts carry it, on the beats of the track (`detect_beats`). No voice.
 
+## Layouts by beat
+
+In a vertical short with a person talking, the framing can follow what each beat needs while the shape stays the same:
+
+- **Full screen on the face** for the hook and the payoff, where the person is the point.
+- **A stacked split** when two things matter at once, the speaker and what they talk about: `apply_layout` split-v puts them top and bottom, and captions with style position center sit on the seam. Editors also use about 60/40, the larger part for whatever the line is about, set by hand with each clip's transform.
+- **A card floated in the upper half** for two to four seconds over the face: a number, a name, a screenshot, a post (a shelf graphic or a text clip, below).
+- **Picture-in-picture** when the screen is the star: the screen full, the face in the inset (`apply_layout` pip-bottom-right or another corner).
+- **Two speakers stacked** for a back and forth: split-v with a speaker per tile, or the same clip in both slots when they share one shot.
+
+The layout changes where the beat changes, and comes back to the face for the payoff.
+
 ## The beats
 
 The beats are the short written down: what is on screen, what is said, what text shows, and for how long. For generated material, write the beats first and generate to them. For found material, read it first and cut any beat no moment supports instead of hunting for one. Lead a tip, claim or result with its payoff; few people see a payoff saved for last. A day, a trip or an event can run in order, with its best moment shown first.
 
-Change the picture when the information changes, not on a timer; no study backs a fixed cut rate. A line of text holds for about eight seconds at most unless something inside it changes. End on the payoff, with no end card and nothing after it. Where the content allows, make the last frame lead back into the first so it loops: replays count as views on all three platforms.
+Change the picture when the information changes, not on a timer; no study backs a fixed cut rate. Editors of talking shorts work in ranges: pauses tightened until words sit about 0.05 to 0.1 s apart (`remove_silence` speech_padding_ms around 25 to 50, more where a word's first or last sound is clipped); punch-ins stepping between about 100, 115 and 130% so no two framings in a row match (`auto_zoom` medium cycles 115 and 130%), with a punch on the word that hits hardest (`moments_seconds`); B-roll often a third to half of the running time, each shot 1 to 3 s, cut in on the word it shows, a still pushed in slowly. A quieter subject or a serious line takes less of all of it. A line of text holds for about eight seconds at most unless something inside it changes. End on the payoff, with no end card and nothing after it. Where the content allows, make the last frame lead back into the first so it loops: replays count as views on all three platforms.
 
 ## Generated beats
 
-Generation costs credits, so price it first (`estimate_cost`). The chosen model's guidance in `list_models` says how it takes references, whether it does multi-shot, and whether it burns in subtitles unasked. Across models:
+Images, video and sound are generated externally (Fal and Replicate recommended). A link from `manage_destination_links` delivers to the library, a project or folder, a manual collection or a timeline's media. The model's own guide says how it takes references, whether it does multi-shot, and whether it burns in subtitles unasked. Across models:
 
-- Anchor any beat that must match a character, place or look to a frame, a reference or real footage (source_refs, reference_refs). Use text-to-video only for beats that need to match nothing.
+- Anchor any beat that must match a character, place or look to a frame, a reference or real footage. Use text-to-video only for beats that need to match nothing.
 - Carry the same references across every beat that shares a person, room or light, or each generation becomes a new world.
 - Keep lettering out of the picture and add the words in the edit.
 - Viewers leave during dead seconds between payoffs, so direct movement inside the take or cut the take.
@@ -69,7 +81,7 @@ Generation costs credits, so price it first (`estimate_cost`). The chosen model'
 Design for sound and keep it readable on mute: TikTok is mostly watched with sound on, Reels and Shorts more often muted.
 
 - **Voice** at delivery level (`level_audio`).
-- **Music** only when the shape needs it: the user's own track, then one made to fit the cut exactly where the user has credits (`skill-voiceovers-and-music`), a stock track only where the user picked it, otherwise none (`duck_music` with `ref` places, levels and ducks any of them in one call; `search_stock` kind sfx for an effect). Where a bed starts and how it fades is in `skill-sound-design`.
+- **Music** only when the shape needs it: the user's own track, then one made to fit the cut exactly (`skill-voiceovers-and-music`), a stock track only where the user picked it, otherwise none (`duck_music` with `ref` places, levels and ducks any of them in one call; `search_stock` kind sfx for an effect). Where a bed starts and how it fades is in `skill-sound-design`.
 - **Trending sounds** are added in the platform's own app when posting; Eversince's stock does not include them. Original audio did as well as licensed music in 2026 data, so a trending track is optional.
 - **Rights:** a business account on TikTok and Instagram can use only the platform's commercial library. A Short over a minute with music that draws a Content ID claim is blocked, so keep music from outside YouTube's Audio Library to Shorts under a minute.
 
@@ -107,6 +119,7 @@ A recurring format makes each next short faster to make and easy to recognize. P
 
 - A short at 9:16, captioned where it speaks unless the user says otherwise, the strongest moment in the first second, everything inside the safe area.
 - It is in the app from its first media, where it plays. The result's app_url is the link the user opens, and `render_timeline` makes the file to post.
+- Cut from a long recording: name the short by its point, and name one or two other moments worth a short, with their times.
 - You can also offer: a cover frame (`extract_media` frame, chosen to read in a 3:4 grid), versions for other platforms (`skill-content-repurposing`), a version in another language, a series built from it as a template, music or sound effects.
 
 ## An example plan: one short from a long recording

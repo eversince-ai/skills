@@ -7,23 +7,31 @@ metadata:
 
 This is Eversince's own skill. When Eversince is connected, `manage_skills` with `action: "get", id: "skill-ai-filmmaking"` returns its current version; read that one, since this copy can be older. A skill named here as `skill-<name>` is installed beside this one as `eversince-<name>`, and a part of this skill sits in its folder as `<id>.md`.
 
-Cinema is the design of film-like video: what the camera does, where the light comes from, how shots vary and cut, and the words that get a generation model to make those choices instead of the average of everything tagged cinematic. It applies to generated shots and brought footage alike; with footage, the same eye works in selection and the cut. Drawn, painted or rendered worlds are `skill-ai-animation`, which takes its shot design from here. A face that recurs across shots is `skill-ai-influencer`. A brief, reference or brand from the user outranks every default here.
+Cinema is the design of film-like video: what the camera does, where the light comes from, how shots vary and cut, and the words that get a generation model to make those choices instead of the average of everything tagged cinematic. It applies to generated shots and brought footage alike; with footage, the same eye works in selection and the cut. Drawn, painted or rendered worlds are `skill-ai-animation`, which takes its shot design from here. A face that recurs across shots is `skill-consistent-characters`. A brief, reference or brand from the user outranks every default here.
+
+## Where generation runs
+
+Generate images, video and sound outside Eversince with any model. Fal and Replicate are recommended. Each uses one API key. For a library input, use the item's `url` from `get_items` if the provider can reach it.
+
+Use `manage_destination_links` with `action: "link"` for one destination. Choose a project or a folder in it, an existing manual collection or a timeline's media. Omit the destination for the library. Reuse the callback address (Fal `fal_webhook`, Replicate `webhook`). Results arrive even after the session ends. Use `action: "get"` with `link` and `request_ids` to check them in order. Other files can come in through `import_media`.
+
+Use `update_items` to keep the model, prompt, settings and sources. A collection following Generations includes items with a prompt automatically. To reuse a shot, add its ref to a collection like B-roll.
 
 ## The plan
 
-1. list_models {type: "video"} → the models, their types and prices; list_models {model: the one chosen} → its limits and guidance; estimate_cost for the shot list's price
-2. generate_image {type: "text-to-image", prompt: the start frame with motion space} → job; get_jobs → the frame item (per shot that grows from a frame)
-3. generate_video {type: "image-to-video", source_refs: [from step 2], prompt: the shot with its verb, end, light and the film's look phrase, settings: {duration}} → job, one per shot; get_jobs {ids} → the shot items
-4. manage_timelines {create: {name, aspect_ratio: the destination's, clips: [{ref: each shot} in cut order]}} → timeline_id
+1. One video model for the film: its own guide gives its limits, and the shot list is priced before anything runs. Get the callback with `manage_destination_links` and `action: "link"`. Include `project` for shots going to the film's project.
+2. The start frame, per shot that grows from one: text-to-image on an image model, with motion space
+3. Each shot: image-to-video from its frame (the frame's url from get_items), the shot with its verb, end, light and the film's look phrase as the prompt, at the length planned. manage_destination_links {action: "get", link: the id from step 1, request_ids} → the shots, in order
+4. manage_timelines {create: {name, aspect_ratio: the destination's, clips: [{ref: each shot} in cut order]}} → timeline_id. For a new film in a project, set `create.project` too.
 5. edit_timeline {timeline_id: from step 4, operations: [updateClip {clipId, patch: {transitionIn: {style, durationInFrames}}} where a cut is not hard, trims where a shot runs long]}
 6. sound per skill-sound-design on the timeline from step 4
 7. inspect_timeline {timeline_id, seconds: [the cuts]} → frames at the cuts
 8. check_timeline {timeline_id}
-9. publish_preview {timeline_id}: returns the preview the film already has, its app_url the link to hand over
+9. publish_preview {timeline_id}: publishes its preview, its app_url the link to hand over
 
 ## What the job starts from
 
-Story decides an AI film more than its pictures: at Runway's AI Film Festival, audiences responded to films with a real story and feeling, and reviewers found most entries thin on plot. Name the feeling the viewer has at the end, precisely (for a single shot, one feeling in one sentence). Know what exists: real footage, generated material, or both. References the user supplied outrank any description of a look. Work in order: feeling, language, shot list, frames, motion, cut. Prompt shot one before the language exists and every later shot inherits a look chosen by accident. Sizing: fifteen seconds carries three to five shots and one beat; thirty carries six to ten and one turn; sixty carries a full arc. Generated video is the most expensive work there is. Price the shot list in advance (`estimate_cost`) and judge each start frame as a still before animating it, where a change costs one image. Whether to show the list and its cost first is between the agent and its user.
+Story decides an AI film more than its pictures: at Runway's AI Film Festival, audiences responded to films with a real story and feeling, and reviewers found most entries thin on plot. Name the feeling the viewer has at the end, precisely (for a single shot, one feeling in one sentence). Know what exists: real footage, generated material, or both. References the user supplied outrank any description of a look. Work in order: feeling, language, shot list, frames, motion, cut. Prompt shot one before the language exists and every later shot inherits a look chosen by accident. Sizing: fifteen seconds carries three to five shots and one beat; thirty carries six to ten and one turn; sixty carries a full arc. Generated video is the most expensive work there is. Price the shot list in advance and judge each start frame as a still before animating it, where a change costs one image. Whether to show the list and its cost first is between the agent and its user.
 
 ## The language of the film
 
@@ -63,13 +71,13 @@ A scene is a set of shots that cut, sizes varying, the end energy of one shot mo
 
 Cuts: hard cut for energy, match cut for a metaphorical link, scale jump for emphasis, movement match for flow, J-cut and L-cut so sound leads or lingers, smash cut for shock, cutting on action where the motion masks the edit. Pacing is felt: a four-second face can feel longer than an eight-second wide with movement, a dense frame needs longer, a sparse one reads instantly, and the power move is the sudden shift, rapid into stillness or stillness into burst.
 
-A scene can come out of one generation with the cuts directed inside it, or shot by shot and cut on the timeline. One generation holds light, faces and place together but cannot re-roll a single shot; shot by shot can, and puts continuity on the consistency signals. `list_models` says which a model supports, as a shots array or as prose in the prompt.
+A scene can come out of one generation with the cuts directed inside it, or shot by shot and cut on the timeline. One generation holds light, faces and place together but cannot re-roll a single shot; shot by shot can, and puts continuity on the consistency signals. The model's guide says which it supports, as a list of shots or as prose in the prompt.
 
 ## One world across shots
 
-Independently generated shots read as one film when the consistency signals repeat verbatim in every prompt: the same look phrase, light temperature, lens character and atmospheric texture. A recurring person or creature goes in `characters` on models that list `max_characters`, the strongest hold; otherwise as a reference (`reference_refs`) where the model takes one, and as the same start frame (`source_refs`) where it does not; re-description drifts. Frames a shot must pass through between its start and end go in `keyframe_refs` on models with `max_keyframes`. Hold light direction across a sequence unless the shift is the point. Footage not shot together reads as one world once matched, and the match comes before any look: `skill-color-grading`.
+Independently generated shots read as one film when the consistency signals repeat verbatim in every prompt: the same look phrase, light temperature, lens character and atmospheric texture. A recurring person or creature goes in as a character reference on models that take one, the strongest hold; otherwise as a reference image where the model takes one, and as the same start frame where it does not; re-description drifts. Frames a shot must pass through between its start and end go in as keyframes on models that take them. Hold light direction across a sequence unless the shift is the point. Footage not shot together reads as one world once matched, and the match comes before any look: `skill-color-grading`.
 
-Between shots of one scene, the last frame of one can be the first frame of the next (`extract_media` frame at its end, passed as `source_refs`), so the cut hands over cleanly. A long shot that keeps breaking down becomes two shorter shots joined that way. AI directors in 2026 plan about eight to fifteen shots for a minute of film and approve every look as a still before animating any of it.
+Between shots of one scene, the last frame of one can be the first frame of the next (`extract_media` frame at its end, passed as the start frame), so the cut hands over cleanly. A long shot that keeps breaking down becomes two shorter shots joined that way. AI directors in 2026 plan about eight to fifteen shots for a minute of film and approve every look as a still before animating any of it.
 
 ## The register
 
@@ -105,7 +113,7 @@ Across internal cuts, hold the same people, geometry, screen direction, light an
 
 ## Dialogue and sound in the prompt
 
-Most frontier video models now generate sound with the picture, but not all of them sync lips: some give ambience and effects only. `list_models` with the model says which. Where a model speaks, Google's guide for Veo sets the form other models also follow:
+Most frontier video models now generate sound with the picture, but not all of them sync lips: some give ambience and effects only. The model's guide says which. Where a model speaks, Google's guide for Veo sets the form other models also follow:
 
 - Speech in quotation marks, with who says it: `A woman says, "We have to leave now."`
 - Effects labeled: `SFX: thunder cracks in the distance`.
@@ -113,7 +121,7 @@ Most frontier video models now generate sound with the picture, but not all of t
 
 Lock the dialogue before generating, since every take is timed to it. Lip sync is weakest where it shows most, so a hero close-up gets the most takes. Where a model makes no speech, generate the shot silent and lay the voice on the timeline (`skill-voiceovers-and-music`).
 
-Prompt order differs by model: Google puts the camera first (cinematography, subject, action, context, style); Seedance binds its references, then a one-line summary, then numbered shots. `list_models` gives each model's own form.
+Prompt order differs by model: Google puts the camera first (cinematography, subject, action, context, style); Seedance binds its references, then a one-line summary, then numbered shots. Each model's guide gives its own form.
 
 ## Editing generated shots
 
@@ -142,9 +150,9 @@ A different ratio is a different composition, not a crop. Vertical favors vertic
 
 ## The order across tools
 
-`list_models` first: a short list with a price per model, then `model: "<id>"` for one model's references, durations, audio and multi-shot form. Hold the choice for the whole film, since each model has its own fingerprint; a shot that needs a move another model does better can use it, with the same references and look phrase so it still reads as the same film. A model with fixed lengths (4, 6 or 8 seconds) sets the shot list: plan shots at those lengths and trim on the timeline. The model's aspect ratio and the timeline's setAspectRatio are separate settings; neither follows the other. One generation with directed cuts suits a scene whose light and faces must hold together; shot by shot suits a film re-rolled one shot at a time; a 20-second film of three to five shots takes either. Footage the workspace holds of the subject (`search_footage`) can fill shots, with generation for the rest or the whole film; grain, halation and a film look on the finished cut are `skill-color-grading`.
+Choose the model first: its own guide gives its references, durations, audio and multi-shot form. Hold the choice for the whole film, since each model has its own fingerprint; a shot that needs a move another model does better can use it, with the same references and look phrase so it still reads as the same film. A model with fixed lengths (4, 6 or 8 seconds) sets the shot list: plan shots at those lengths and trim on the timeline. The model's aspect ratio and the timeline's setAspectRatio are separate settings; neither follows the other. One generation with directed cuts suits a scene whose light and faces must hold together; shot by shot suits a film re-rolled one shot at a time; a 20-second film of three to five shots takes either. Footage the workspace holds of the subject (`search_footage`) can fill shots, with generation for the rest or the whole film; grain, halation and a film look on the finished cut are `skill-color-grading`.
 
-A start frame is a `generate_image` job whose item becomes `source_refs` on `generate_video`; `end_ref` anchors a landing on models that take one. Each generation is a job; `get_jobs` returns the item. Assembly: `manage_timelines` create with the shots as clips in cut order, then `edit_timeline` for trims, transitions and sound-led cuts placed by where the audio sits, sound per `skill-sound-design`. `inspect_timeline` renders real frames of the composite. The film is in the app from its first media, its app_url in every result; `render_timeline` makes a file for use elsewhere, and a second ratio is a second timeline per `skill-content-repurposing`.
+A start frame is made on an image model and becomes the video generation's first frame, given by its `url` (`get_items`); an end frame anchors a landing on models that take one. For each delivered shot, `update_items` keeps the model, prompt and source frame. Assembly: `manage_timelines` create with the shots as clips in cut order, then `edit_timeline` for trims, transitions and sound-led cuts placed by where the audio sits, sound per `skill-sound-design`. `inspect_timeline` renders real frames of the composite. The film is in the app from its first media, its app_url in every result; `render_timeline` makes a file for use elsewhere, and a second ratio is a second timeline per `skill-content-repurposing`.
 
 ## The check
 
@@ -156,4 +164,4 @@ Judge from rendered frames, not from intent. Someone who only watched it can sta
 - Sound under every shot per `skill-sound-design`; no shot silent by accident.
 - The last frame held, nothing mid-move on it.
 - In the app from its first media, where it plays; the result's app_url is the link the user opens. `render_timeline` makes a file for use elsewhere.
-- Also possible: a shot re-rolled alone, the film at another shape, a film look on the cut (`skill-color-grading`), a score and sound design under it, a recurring face held across shots (`skill-ai-influencer`).
+- Also possible: a shot re-rolled alone, the film at another shape, a film look on the cut (`skill-color-grading`), a score and sound design under it, a recurring face held across shots (`skill-consistent-characters`).

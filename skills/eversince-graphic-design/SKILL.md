@@ -18,7 +18,7 @@ for video only says so. `skill-design-looks` has ten named looks to anchor a bri
 1. Settle what it has to say: one message a stranger gets in two seconds, where it runs, and its size (`get_canvas` with `destinations` lists the named sizes)
 2. A template that fits: `get_templates` {kind: "canvas", query}, then `manage_canvases` {create: {from_canvas: its id, name}} and replace its words and pictures; otherwise `manage_canvases` {create: {destination, name}} or {width, height}
 3. The look: the user's own fonts and colors (what they name, or their brand kit through `manage_brand_kit`), or a palette and pairing below, or a look from `skill-design-looks`
-4. `edit_canvas` {canvas_id, operations: [setCanvas {patch: {background}}; addLayer image (the user's photo by ref, a stock picture through `search_stock` and `import_media`, or a generated one in credits); addLayer shape, icon or chart; addLayer text for the headline and the rest]}: every part its own layer, so each stays editable (every field, with its unit, is in `skill-canvas-operations`)
+4. `edit_canvas` {canvas_id, operations: [setCanvas {patch: {background}}; addLayer image (the user's photo by ref, a stock picture through `search_stock` and `import_media`, or one from an outside model); addLayer shape, icon or chart; addLayer text for the headline and the rest]}: every part its own layer, so each stays editable (every field, with its unit, is in `skill-canvas-operations`)
 5. `inspect_canvas` {canvas_id, scale: the size it is seen at}: the check below
 6. `publish_preview` {canvas_id}: the link to hand over; `render_canvas` {canvas_id, format} for a file
 

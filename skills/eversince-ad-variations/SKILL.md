@@ -11,7 +11,7 @@ A performance ad asks someone to act now. Make it as a set: one ad is an opinion
 
 ## The plan
 
-The winner is a timeline whose first span is the hook. A winner that exists only as an item is placed on a new timeline first (`manage_timelines` create with `clips`: [{ref}]); one running on Meta, TikTok or LinkedIn is found with `pull_posts` from its ad library and kept with `keep_posts`, then placed the same way; the round is N copies with a new opening each, everything after it held constant. Hooks are written first, one per copy, different in kind: a spoken ad varies its first line or first shot, an ad with no speech its first shot and its hook text. Each comes by the routes above, cut to the old hook's length so nothing after it moves.
+The winner is a timeline whose first span is the hook. A winner that exists only as an item is placed on a new timeline first (`manage_timelines` create with `clips`: [{ref}]); one running on Meta, TikTok or LinkedIn is found with `research_posts` from its ad library and kept with `keep_posts`, then placed the same way; the round is N copies with a new opening each, everything after it held constant. Hooks are written first, one per copy, different in kind: a spoken ad varies its first line or first shot, an ad with no speech its first shot and its hook text. Each comes by the routes above, cut to the old hook's length so nothing after it moves.
 
 1. `manage_timelines` {create: {parent: the winner's timeline id}}, once per hook, each a tab beside the winner; each response carries the copy's id, its tab, tracks and clips
 2. `edit_timeline` {timeline_id: from step 1, operations: [overwriteRange {trackIds: every track the hook span holds, from: 0, durationInFrames: the span}, addClip {trackId: the hook's track, ref: the new take or shot, from: 0, source: its span}, and for hook text addClip {trackId: the old text's track, clip: {type: "text", preset: "title", content, from: 0, durationInFrames}}]}, per copy; a take shorter than the span leaves a gap that rippleDeleteRange {from: the take's end, durationInFrames: what is left} closes across every track, a longer one is trimmed to it
@@ -21,13 +21,13 @@ The winner is a timeline whose first span is the hook. A winner that exists only
 6. `update_items` {updates: [{ref: each rendered item, name: "<angle> · <hook> · v1"}]}
 7. `organize_items` {group: [{refs: the rendered items}]}
 
-A still round runs the same shape on canvases: `manage_canvases` create with from_canvas per variant, `edit_canvas` patchLayer on the headline layer (or the picture, from the library or `generate_image`), `publish_preview` per canvas, `render_canvas` when the files go to the platform, then steps 6 and 7.
+A still round runs the same shape on canvases: `manage_canvases` create with from_canvas per variant, `edit_canvas` patchLayer on the headline layer (or the picture, from the library or generated with an image model), `publish_preview` per canvas, `render_canvas` when the files go to the platform, then steps 6 and 7.
 
 ## What the job needs
 
 - The thing sold, the offer, who it is for, and the action the ad asks for: a purchase, a signup, an install, a booking. The action decides what counts as proof and how the ad can close.
 - The audience's own words, found, not written: reviews, complaints about the problem, support threads, competitors' reviews.
-- What already ran: this brand's past ads and the market around it. Offer to read what competitors are running; do not do it unasked. `pull_posts` reads the ad libraries (meta_ads, tiktok_ads, linkedin_ads; credits, a fraction of one a page); `keep_posts` keeps chosen ones within two days of the pull. Do not rerun a variant that already lost, or test a question the market has already answered.
+- What already ran: this brand's past ads and the market around it. Offer to read what competitors are running; do not do it unasked. `research_posts` reads the ad libraries (meta_ads, tiktok_ads, linkedin_ads; credits, a fraction of one a page); `keep_posts` keeps chosen ones within two days of the pull. Do not rerun a variant that already lost, or test a question the market has already answered.
 - Two metrics, named before making the set: the one the round is judged on, and one watched beside it, so a variant that wins attention while losing buyers is not called a winner.
 
 ## Read the working ad first
@@ -71,7 +71,7 @@ The ladder, in order:
 
 1. **Angles.** Different arguments, each behind its best hook. The first round on anything new.
 2. **Hooks on a fixed body.** The cheapest round, and where an angle that earned attention gains most. Hooks differ in kind, not wording: a number, the pain named, a question, a situation, the product doing something spectacular. On Meta a new line over the same first shot is delivered as the same ad, so give each hook its own first shot.
-3. **Executions.** Format, length, style and ratio of a winner. Last, because it refines a known winner. The placement sets the ratio: 9:16 for stories and short-form, 4:5 for feeds, 1:1 where a placement takes square, 16:9 inside long video. Recompose a video winner into each ratio on a copy beside it (`manage_timelines` create with `from`, `parent` and `aspect_ratio`), then `auto_reframe`. Resize a still on its canvas (`manage_canvases` create with from_canvas and a destination); `reframe_image` carries 16:9, 9:16, 1:1, 4:3, 3:4 and 21:9, not 4:5.
+3. **Executions.** Format, length, style and ratio of a winner. Last, because it refines a known winner. The placement sets the ratio: 9:16 for stories and short-form, 4:5 for feeds, 1:1 where a placement takes square, 16:9 inside long video. Recompose a video winner into each ratio on a copy beside it (`manage_timelines` create with `from`, `parent` and `aspect_ratio`), then `auto_reframe`. Resize a still on its canvas (`manage_canvases` create with from_canvas and a destination).
 
 Write the grid before making anything: each variant, the question it answers, what it holds constant. The grid is what the round costs, in generations or in cutting; cut any variant nobody can learn from. The smallest set that answers the first question is one variant per angle on one body. With no size given, a round is 3 to 5 variants.
 
@@ -80,9 +80,9 @@ Write the grid before making anything: each variant, the question it answers, wh
 An ad is a video or a still, and each has two routes. The user picks the route.
 
 - **A video, from what exists.** Re-cut the ad's own material: another moment as the opening or a different first shot, with the hook's line spoken or set on it as a text clip. A new line over the same opening shot is a wording change, not a new hook. The user's other footage (`search_footage`, `search_library`) and stock (`search_stock`) work the same way. No credits.
-- **A video, generated.** One generated part (a hook take, a product shot, a scene) or the whole ad, made the way `skill-ugc-ads` makes its beats. Uses credits.
+- **A video, generated.** One generated part (a hook take, a product shot, a scene) or the whole ad, made the way `skill-ugc-ads` makes its beats.
 - **A still, edited.** On a canvas copy (`manage_canvases` create with from_canvas): a new headline, another picture from the library, another layout or color, another shape. No credits; the craft is `skill-image-ads`.
-- **A still, generated.** A new picture from `generate_image` set into the canvas, or the whole still generated. Uses credits.
+- **A still, generated.** A new picture from an image model set into the canvas, or the whole still generated, delivered to Eversince through a destination link (`manage_destination_links`).
 
 ## The next round
 

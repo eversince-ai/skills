@@ -12,7 +12,7 @@ An account audit reads one account's recent posts against that account's own bas
 ## The plan
 
 1. The account: use the link or handle the user gives. If they name a competitor without one, find it by name and name the handle you read in the answer, since a wrong account is read and paid for all the same.
-2. Any public account, connected here or not: pull_posts {source, account, order: "latest" where the source takes it} → the last twenty to thirty posts (pull a further page with `cursor` if the first falls short). Each page costs a fraction of a credit. The user's own account, where it is connected in Eversince (`manage_social_accounts` list), is read free instead: read_social_results {view: "posts", account_id, from, to}, with the numbers the platform gives the account itself. X accounts have no results there.
+2. Any public account, connected here or not: research_posts {source, account, order: "latest" where the source takes it} → the last twenty to thirty posts (pull a further page with `cursor` if the first falls short). Each page costs a fraction of a credit. The user's own account, where it is connected in Eversince (`manage_social_accounts` list), is read free instead: read_social_results {view: "posts", account_id, from, to}, with the numbers the platform gives the account itself. X accounts have no results there.
 3. The baseline: the median of each count, per format, with the counts of posts under two to three days old set apart.
 4. Breakouts and weakest: score each post as a multiple of its format's median and set the top and bottom quarters side by side.
 5. Run the same pull with media: true, then inspect_media on the first two seconds of each breakout and each weak post. Read their words (`transcript_of` on TikTok and YouTube) and captions, and the comments on the breakouts (`comments_of`).
@@ -75,4 +75,4 @@ In the chat:
 - **What holds the rest back:** by link, with the other explanations checked.
 - **The changes,** as above.
 
-If the user wants them, you can also keep the posts (`keep_posts`, within two days of the pull, since a pull's video addresses expire), save the audit as a document (`save_document`, each kept post linked where a sentence names it as [Title](item:REF)), write the account's style (subjects, formats, openings, voice) into the brand kit for later work (`manage_brand_kit`), repeat the audit in a month against the same medians, or build the changes into the next posts.
+If the user wants them, you can also keep the posts (`keep_posts`, within two days of the research, since its video addresses expire), save the audit as a document (`save_document`, each kept post linked where a sentence names it as [Title](item:REF)), write the account's style (subjects, formats, openings, voice) into the brand kit for later work (`manage_brand_kit`), repeat the audit in a month against the same medians, or build the changes into the next posts.
